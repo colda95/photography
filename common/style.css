@@ -53,7 +53,8 @@ a:hover,a:focus-visible{background-size:100% 1px}
 /* ---------- Barra di navigazione (uguale su tutte le pagine) ---------- */
 .gnav{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(var(--nav-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
   border-bottom:1px solid transparent;transition:background-color .6s var(--ease),border-color .6s var(--ease)}
-.gnav.solid{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--rule)}
+/* vetro scuro semitrasparente, uguale su tutte le pagine: quello che scorre sotto si intravede */
+.gnav.solid{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-bottom-color:rgba(236,231,223,.1)}
 .gnav-in{max-width:calc(var(--max) + 2*var(--gut));height:var(--nav-h);margin:0 auto;padding:0 var(--gut);display:flex;align-items:center;gap:28px;font-size:var(--t-meta);letter-spacing:.03em}
 .gnav a{color:rgba(236,231,223,.78);background:none;padding:12px 0}
 .gnav a:hover,.gnav a:focus-visible,.gnav a[aria-current]{color:var(--ink)}
@@ -95,42 +96,42 @@ main>*>*{grid-column:main}
 .statement p,.lede{margin:0;font:600 clamp(26px,3.6vw,52px)/1.2 var(--sans);letter-spacing:-.035em;text-wrap:pretty;text-align:left}
 .statement p+p{margin-top:.8em;color:var(--muted)}
 
-/* Album: solo l'elenco dei titoli, su nero. Al passaggio del puntatore (sul telefono: il titolo più vicino al centro
-   dello schermo) dietro compare a tutto schermo la foto d'apertura dell'album e gli altri titoli si attenuano.
-   La foto, con le sfumature in alto e in basso, è fissata allo schermo: è sempre intera e centrata.
-   Sta SOPRA tutto il resto della pagina (copertina, mappa) e sotto solo ai testi degli album, ai contatti e alla barra:
-   così niente può coprirla e tagliarla; quando si spegne sfuma e lascia riapparire quello che c'è sotto.
+/* Album: l'ultimo schermo della home, alto esattamente quanto lo schermo; oltre non si scorre.
+   Elenco dei titoli su nero; al passaggio del puntatore dietro compare a tutto schermo la foto d'apertura dell'album
+   e gli altri titoli si attenuano (sul telefono le foto si alternano da sole). In basso, piccoli, contatti e copyright.
+   La foto riempie la sezione e scorre con lei (gli album si guardano con la pagina in fondo, dove la sezione
+   coincide con lo schermo); i bordi alto e basso sono sfumati nel nero.
    site.js aggiunge .act alla sezione e .on alla foto e al titolo. */
-.sec.stage,.places+.sec.stage{position:relative;padding-top:0;margin-top:clamp(40px,6vw,88px)}
-.stage>.stage-bg{position:fixed;inset:0;z-index:3;height:100vh;height:100svh;overflow:hidden;pointer-events:none;
+.sec.stage,.places+.sec.stage{position:relative;padding-block:calc(var(--nav-h) + 24px) calc(24px + env(safe-area-inset-bottom,0px));
+  margin-top:clamp(40px,6vw,88px);min-height:100vh;min-height:100svh;grid-template-rows:1fr auto;scroll-margin-top:calc(-1 * (var(--nav-h) + 16px))}
+.stage>.stage-bg{grid-column:full;grid-row:auto;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 .stage-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);
   transition:opacity 1.6s var(--ease),transform 3.2s var(--ease)}
 .stage-bg img.on{opacity:1;transform:none}
-/* velo scuro dal lato dei titoli: restano leggibili anche sulle foto chiare */
-.stage-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,rgba(0,0,0,.1));
-  opacity:0;transition:opacity 1.6s var(--ease)}
+/* velo scuro dal lato dei titoli e in basso: restano leggibili anche sulle foto chiare */
+.stage-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,rgba(0,0,0,.1)),
+  linear-gradient(transparent 70%,rgba(0,0,0,.5));opacity:0;transition:opacity 1.6s var(--ease)}
 .stage.act .stage-bg::after{opacity:1}
-.stage>.stage-list{position:relative;z-index:4;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-  padding-block:calc(var(--nav-h) + 32px) 48px}
+.stage>.stage-list{position:relative;z-index:4;align-self:center;padding-block:24px}
 .albums{list-style:none;margin:0;padding:0;display:grid;justify-items:start;gap:clamp(6px,1vw,14px)}
 .alb{display:inline-block;padding-block:.06em;background:none;color:var(--ink);
   font:600 clamp(28px,3.4vw,50px)/1.08 var(--sans);letter-spacing:-.035em;transition:color var(--t-hover) var(--ease)}
 .stage.act .alb{color:rgba(236,231,223,.32)}
 .stage.act .alb.on{color:var(--ink)}
-@media (hover:none),(max-width:760px){
-  /* sul telefono si scorre: il primo e l'ultimo titolo devono poter arrivare al centro dello schermo */
-  .stage>.stage-list{justify-content:flex-start;padding-block:58vh 46vh;padding-block:58svh 46svh}
-  .albums{gap:16vh;gap:16svh}
+/* contatti e copyright: una riga sola, stessa misura, sulla stessa linea di base */
+.stage>.stage-foot{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 40px;
+  padding-top:18px;border-top:1px solid rgba(236,231,223,.14);font-size:var(--t-small);line-height:1.55;color:var(--muted)}
+.stage-foot p{margin:0}
+.contact .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* solo per i lettori di schermo */
+.contact a{color:var(--ink);margin-right:20px;transition:color var(--t-hover) var(--ease)}
+.contact a:last-child{margin-right:0}
+.contact a:hover,.contact a:focus-visible{color:var(--accent)}
+.stage-copy{color:var(--faint)}
+@media (max-width:760px){
   .alb{font-size:clamp(28px,8vw,40px)}
+  .albums{gap:clamp(10px,2.4vh,20px)}
 }
-
-/* Contatti */
-.contact{position:relative;z-index:4;padding-bottom:clamp(104px,14vw,184px)}
-.contact .sec-head{margin-bottom:14px}
-.contact .mail{justify-self:start;font:400 var(--t-intro)/1.45 var(--sans);color:var(--ink);word-break:break-word;background:none;transition:color var(--t-hover) var(--ease)}
-.contact .mail:hover,.contact .mail:focus-visible{color:var(--accent)}
-.contact ul{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 32px;font-size:var(--t-small)}
 
 /* Piè di pagina */
 .foot{position:relative;z-index:4;border-top:1px solid var(--rule);padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));font-size:var(--t-meta);line-height:1.6;color:var(--faint)}

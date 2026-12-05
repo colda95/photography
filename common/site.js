@@ -4,7 +4,7 @@
   var nav = document.querySelector('.gnav'), cover = document.querySelector('.cover');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Barra: trasparente sopra la foto di copertina, scura appena si scorre
+  // Barra: trasparente sopra la foto di copertina, in vetro scuro appena si scorre (uguale su tutto il sito)
   function navState(){
     var limit = cover ? cover.offsetHeight * 0.12 : 0;
     var past = window.scrollY > limit;
@@ -139,10 +139,17 @@
   var stage = document.querySelector('.stage');
   if (stage) {
     var albs = [].slice.call(stage.querySelectorAll('.alb')), bgs = [].slice.call(stage.querySelectorAll('.stage-bg img'));
+    var cur = -1;
     var light = function(k){
+      cur = k;
       stage.classList.toggle('act', k >= 0);
       albs.forEach(function(a, i){ a.classList.toggle('on', i === k); });
-      bgs.forEach(function(im, i){ im.classList.toggle('on', i === k); });
+      bgs.forEach(function(im, i){
+        if (i !== k) { im.classList.remove('on'); return; }
+        // la foto compare solo quando è pronta (mai un riquadro a metà caricamento)
+        if (im.complete && im.naturalWidth) im.classList.add('on');
+        else { im.loading = 'eager'; im.addEventListener('load', function(){ if (cur === i) im.classList.add('on'); }, {once: true}); }
+      });
     };
     // le foto si caricano quando la sezione si avvicina, così al passaggio compaiono subito
     var warm = function(){ bgs.forEach(function(im){ im.loading = 'eager'; }); };
@@ -157,31 +164,23 @@
         a.addEventListener('blur', function(){ light(-1); });
       });
       stage.querySelector('.albums').addEventListener('mouseleave', function(){ light(-1); });
-    } else {
-      // telefono: si accende il titolo più vicino al centro dello schermo (anche scorrendo di corsa);
-      // dopo l'ultimo titolo la sua foto resta, e sopra scorrono i contatti
-      var queuedMid = false;
-      var pick = function(){
-        queuedMid = false;
-        var c = innerHeight / 2, best = -1, dist = Infinity;
-        albs.forEach(function(a, i){
-          var r = a.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - c);
-          if (d < dist) { dist = d; best = i; }
-        });
-        // tornando su, la foto si spegne quando l'inizio della sezione è ancora sopra lo schermo (a un decimo d'altezza):
-        // così è sparita prima che rientri la mappa; scendendo si accende quando il primo titolo arriva al centro
-        if (stage.getBoundingClientRect().top > -innerHeight * 0.1) best = -1;
-        light(best);
-      };
-      window.addEventListener('scroll', function(){ if (!queuedMid) { queuedMid = true; requestAnimationFrame(pick); } }, {passive: true});
-      pick();
+    } else if ('IntersectionObserver' in window) {
+      // telefono (niente puntatore): quando lo schermo degli album è tutto visibile, le foto si alternano da sole
+      // con il loro titolo acceso; toccando un titolo si apre l'album
+      var cyc = null, at = -1;
+      var step = function(){ at = (at + 1) % albs.length; light(at); };
+      new IntersectionObserver(function(es){
+        var full = es[0].intersectionRect.height > innerHeight * 0.85;   // lo schermo è quasi tutto occupato dagli album
+        if (full && !cyc) { step(); cyc = setInterval(step, 4500); }
+        else if (!full && cyc) { clearInterval(cyc); cyc = null; at = -1; light(-1); }
+      }, {threshold: [0, .2, .4, .6, .7, .8, .85, .9, .95, 1]}).observe(stage);
     }
   }
 
   if (still || !('IntersectionObserver' in window)) return;
 
   // Comparsa allo scorrimento: stessi tempi e stessa curva per tutto il sito
-  var sel = '.statement p, .sec-head, .alb, .contact .mail, .contact ul, .lede, .map-head, .ch-head, .fig, .colophon h2, .colophon dl, .copy';
+  var sel = '.statement p, .sec-head, .alb, .lede, .map-head, .ch-head, .fig, .colophon h2, .colophon dl, .copy';
   var els = [].slice.call(document.querySelectorAll(sel));
   els.forEach(function(el){
     // elementi affiancati compaiono uno dopo l'altro

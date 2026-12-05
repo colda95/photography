@@ -430,7 +430,7 @@ def render_album(al, lang, meta, ver):
       <div><dt>{T["col_dev"]}</dt><dd>{al.info["software"]}</dd></div>{map_row}
     </dl>
     {"".join(f'<p class="copy">{esc(x)}</p>' for x in A['footer_copy'] or [f'© {year} {AUTHOR}. {T["rights"]}'])}
-    <p class="copy"><a class="backlink more" href="{href(HOME, lang, up)}">{T["all_albums"]}</a></p>
+    <p class="copy"><a class="backlink more" href="{href(HOME, lang, up)}#albums">{T["all_albums"]}</a></p>
   </footer>
 </main>
 ''' + chnav + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], up=up, ver=ver) + '</body>\n</html>\n'
@@ -456,9 +456,9 @@ def render_home(albums, lang, meta, ver, world=None):
     cards, bgs = [], []
     for k, al in enumerate(albums):
         A = al.texts(lang)
-        # elenco degli album: solo i titoli; al passaggio del puntatore (sul telefono: il titolo al centro dello schermo)
-        # dietro compare a tutto schermo la foto d'apertura dell'album, la stessa con cui si apre la sua pagina
-        hero = al.photo(al.info["hero"])
+        # elenco degli album: solo i titoli; al passaggio del puntatore (sul telefono: a turno) dietro compare
+        # a tutto schermo la foto d'anteprima dell'album ("preview" in structure.json, diversa dalla copertina dell'album)
+        hero = al.photo(al.info.get("preview", al.info["hero"]))
         size = Image.open(os.path.join(ROOT, hero)).size
         cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a></li>
 ''')
@@ -466,7 +466,7 @@ def render_home(albums, lang, meta, ver, world=None):
 ''')
     email = CONFIG.get('email')
     mail = f'<a class="mail" href="mailto:{email}">{email}</a>' if email else ''
-    github = f'<ul><li><a class="more" href="{CONFIG["github"]}" target="_blank" rel="noopener">GitHub</a></li></ul>' if CONFIG.get('github') else ''
+    github = f'<a class="gh" href="{CONFIG["github"]}" target="_blank" rel="noopener">GitHub</a>' if CONFIG.get('github') else ''
     page = page_head(lang, f'{AUTHOR} · {T["home_title"]}', T['home_desc'].format(author=AUTHOR), HOME, up, ver, year) + gnav(lang, HOME, up) + f'''<main>
   <header class="cover">
     <picture>
@@ -485,14 +485,13 @@ def render_home(albums, lang, meta, ver, world=None):
       <ul class="albums">
 {"".join(cards)}      </ul>
     </div>
-  </section>
-  <section class="sec contact" id="contact">
-    <div class="sec-head"><h2>{T["contact_h"]}</h2><p>{T["contact_p"]}</p></div>
-    {mail}
-    {github}
+    <div class="stage-foot">
+      <p class="contact" id="contact"><span class="vh">{T["contact_h"]}. </span>{esc(T["contact_line"])} {mail}{github}</p>
+      <p class="stage-copy">© {year} {AUTHOR}. {UI[lang]["rights"]}</p>
+    </div>
   </section>
 </main>
-''' + foot(lang, year) + '''<script>document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});</script>
+''' + '''<script>document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});</script>
 </body>
 </html>
 '''
