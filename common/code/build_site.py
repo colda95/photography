@@ -7,7 +7,7 @@ Il codice non contiene testi né dati. Struttura (vedi common/README.md):
   <album>/photos/<n>-<nome>/    foto originali (JPEG da 2880 px), una cartella per capitolo: 1-grand-canyon, 2-…
   <album>/photos/web/           copie leggere in più misure, generate dalla build (common/code/images.py)
   <album>/texts/<lingua>.json    testi dell'album;  <album>/structure.json  copertina, anteprima e impaginazione (facoltativa)
-  <album>/map/                   mappa (facoltativa): route.json, geodata.json, relief.png, elevation.png
+  <album>/map/                   mappa del percorso (facoltativa): strada .gpx e tappe stops.json (trip_map.py)
   common/                        stile, script, config.json, testi comuni (texts/<lingua>.json) e questo codice (code/)
 
 Uso, dalla cartella principale del repository:  python3 common/code/build_site.py"""
@@ -23,8 +23,18 @@ OUT = os.environ.get('OUT', ROOT)              # dove scrivere le pagine (di def
 ALBUM_DIR = 'album'                            # cartella che contiene tutti gli album
 CHAPTER_DIR = re.compile(r'^(\d+)(?:[-_ ].*)?$')  # cartella di un capitolo: numero, poi un nome a piacere
 sys.path.insert(0, HERE)
-from route_map import RouteMap, arabic
+from trip_map import TripMap
 import images, world_map
+
+
+ROMAN = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100}
+
+def arabic(num):
+    """Numero del capitolo: 'VII' -> '7' (i capitoli possono essere scritti in numeri romani)."""
+    if num.isdigit() or not all(c in ROMAN for c in num.upper()):
+        return num
+    v = [ROMAN[c] for c in num.upper()]
+    return str(sum(-a if a < b else a for a, b in zip(v, v[1:] + [0])))
 
 def read_json(*path):
     return json.load(open(os.path.join(*path), encoding='utf-8'))
@@ -115,8 +125,10 @@ class Album:
             self.chapters.append({'num': str(n), 'dir': d, 'photos': [f[:-4] for f in files if f.endswith('.jpg')],
                                   'blocks': st.get('layout', {}).get(str(n))})
         self.names = list(self.where)          # tutte le foto; arrange() le mette nell'ordine della pagina
+        # mappa del percorso (facoltativa): strada (.gpx) e tappe (stops.json) in map/, foto di sfondo in structure.json
         mapdir = os.path.join(self.folder, 'map')
-        self.map = RouteMap(mapdir) if os.path.exists(os.path.join(mapdir, 'route.json')) else None
+        self.map = (TripMap(mapdir, st.get('map_box')) if st.get('map_photo')
+                    and os.path.exists(os.path.join(mapdir, 'stops.json')) else None)
         self.check()
 
     def photo(self, name):
@@ -125,7 +137,7 @@ class Album:
 
     def check(self):
         assert self.chapters, f'{self.slug}/photos: nessuna cartella di capitolo (1-…, 2-…)'
-        for k in ('hero', 'preview'):
+        for k in ('hero', 'preview', 'map_photo'):
             n = self.info.get(k, self.info['hero'])
             assert n in self.where, f'{self.slug}/structure.json: la foto "{k}" ({n}) non è in nessuna cartella di capitolo'
 
@@ -141,7 +153,8 @@ class Album:
             used = [n for b in given for n in blocks_photos(b)]
             wrong = [n for n in used if self.where.get(n) != ch['dir']]
             assert not wrong, f'{self.slug}/structure.json, capitolo {ch["num"]}: {wrong} non sono nella cartella {ch["dir"]}'
-            extra = [n for n in photos if n not in used]
+            # la foto di sfondo della mappa del percorso ("map_photo" in structure.json) non compare tra le foto dei capitoli
+            extra = [n for n in photos if n not in used and n != self.info.get('map_photo')]
             if given and extra:
                 print(f'{self.slug}, capitolo {ch["num"]}: impaginate in automatico in fondo al capitolo: {", ".join(extra)}')
             ch['blocks'] = given + auto_layout(extra, lambda n: info(n)['w'] / info(n)['h'])
@@ -168,7 +181,7 @@ class Album:
             if ch['num'] not in t['chapters']:
                 warn(f'capitolo {ch["num"]} senza testi in {self.slug}/texts/{lang}.json')
                 name = CHAPTER_DIR.sub(lambda m: ch['dir'][len(m.group(1)):], ch['dir']).strip('-_ ').replace('-', ' ')
-                t['chapters'][ch['num']] = {'title': name[:1].upper() + name[1:], 'date': '', 'intro': ''}
+                t['chapters'][ch['num']] = {'title': name[:1].upper() + name[1:], 'intro': ''}
         return t
 
 
@@ -291,9 +304,6 @@ def gnav(lang, page, up):
     return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>'
             f'<div class="gnav-links">{links}</div>{lang_switch(lang, page, up)}</nav></header>\n')
 
-def foot(lang, year):
-    return f'<footer class="foot"><p>{esc(UI[lang]["foot"].format(year=year, author=AUTHOR))}</p></footer>\n'
-
 LIGHTBOX = ('<div class="lb" id="lb" hidden><img alt=""><p class="lb-cap"></p><p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
             '<rect x="9" y="3" width="10" height="22" rx="2"/><path d="M13 21.5h2"/></svg>{rotate}</p><button type="button" class="lb-x" aria-label="{close}">{close}</button></div>\n'
             '<script src="{up}common/album.js?v={ver}"></script>\n')
@@ -372,7 +382,6 @@ def render_album(al, lang, meta, ver):
         c = A['chapters'][ch['num']]
         chapters_html += f'''<section class="ch" id="chapter-{arabic(ch["num"])}">
   <header class="ch-head">
-    <p class="ch-meta"><span>{T["chapter"]} {arabic(ch["num"])}</span><span>{c["date"]}</span></p>
     <h2>{esc(c["title"])}</h2>
     <p class="intro">{esc(c["intro"])}</p>
   </header>
@@ -399,15 +408,11 @@ def render_album(al, lang, meta, ver):
     cameras = ', '.join(sorted({s['camera'] for s in shots if s['camera']}))
     map_html, map_row = '', ''
     if al.map:
-        layer = lambda f: f'{up}{al.slug}/map/{f}' if os.path.exists(os.path.join(al.folder, 'map', f)) else None   # rilievo facoltativo
-        names = {**{n: c['title'] for n, c in A['chapters'].items()}, **A.get('map_names', {})}   # nomi delle tappe: titoli dei capitoli, salvo diversa indicazione
-        kw = dict(relief_href=layer('relief.png'), quota_href=layer('elevation.png'),
-                  titles=names, text=(A['map_description'], T['map_go']))
-        map_html = f'''
-    <figure class="route-map" id="map">
-      <div class="map-head"><p class="kicker">{T["route_kicker"]}</p><h2 class="map-title">{A["map_title"]}</h2></div>
-      {al.map.svg(**kw)}{al.map.svg(mobile=True, **kw)}
-    </figure>'''
+        # dopo la frase d'apertura: la foto a tutta larghezza con il percorso disegnato sopra (trip_map.py)
+        mp = al.photo(al.info['map_photo'])
+        W0, H0 = Image.open(os.path.join(ROOT, mp)).size
+        x0, _, x1, _ = al.map.crop(1600 * H0 / W0)
+        map_html = '\n    ' + al.map.html(W0, H0, pic(mp, up, f'{MOBILE} {100 / (x1 - x0):.0f}vw, 100vw'), A.get('map_description', ''))
         map_row = f'\n      <div><dt>{T["col_map"]}</dt><dd>{A["map_credit"]}</dd></div>'
     page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year) + gnav(lang, al.slug, up) + f'''<header class="cover">
   <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(A["hero_alt"])}" fetchpriority="high"></picture>

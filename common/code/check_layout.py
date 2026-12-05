@@ -23,7 +23,7 @@ JS = """() => {
   }
   // allineamento: titoli e testi descrittivi devono partire tutti dalla stessa linea a sinistra
   const lefts = {};
-  for (const el of document.querySelectorAll('.sec-head, .statement p, .lede, .ch-head, .map-head, .colophon h2, .albums')) {
+  for (const el of document.querySelectorAll('.sec-head, .statement p, .lede, .ch-head, .colophon h2, .albums')) {
     const l = Math.round(el.getBoundingClientRect().left); (lefts[l] = lefts[l] || []).push(el.className || el.tagName.toLowerCase());
   }
   const keys = Object.keys(lefts);

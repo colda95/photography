@@ -8,15 +8,13 @@
   color-scheme:dark;
   /* colori */
   --bg:#000; --ink:#ece7df; --ink-2:#c9c2b7; --muted:#9a9388; --faint:#7d776e; --rule:#2a2723;
-  --accent:#c6a473;            /* ocra tenue: numeri dei capitoli, percorso sulla mappa */
-  --surface:#0b0a09; --water:#7f98a6; --relief:#2a2723; --land:#000; --shade:#000; --shade-op:.8; --high:#8e9c78; --high-op:.12;
+  --accent:#c6a473;            /* ocra tenue: titoli e link al passaggio, luoghi sulla mappa del mondo */
+  --surface:#0b0a09;
   /* testo: un solo carattere e una sola scala per tutto il sito */
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
-  --serif:var(--sans); --display:var(--sans); --mono:var(--sans);
   --t-cover:clamp(40px,6.4vw,92px);       /* nome in home, titolo dell'album */
   --t-h2:clamp(40px,6vw,76px);            /* titoli di sezione e di capitolo */
-  --t-h3:clamp(26px,3.2vw,40px);          /* voci dell'indice, titolo della mappa, colophon */
-  --t-lead:clamp(22px,2.6vw,34px);        /* frasi d'apertura */
+  --t-h3:clamp(26px,3.2vw,40px);          /* colophon */
   --t-intro:clamp(19px,1.8vw,23px);       /* introduzioni */
   --t-body:17px; --t-small:15px; --t-meta:13px;
   /* movimento: stessa curva e stesse durate ovunque */
@@ -47,8 +45,6 @@ a:hover,a:focus-visible{background-size:100% 1px}
 :focus-visible{outline:1px solid var(--ink);outline-offset:4px}
 ::selection{background:var(--accent);color:#000}
 [hidden]{display:none!important}
-.link{background-size:100% 1px;background-image:linear-gradient(var(--faint),var(--faint))}
-.link:hover,.link:focus-visible{background-image:linear-gradient(currentColor,currentColor)}
 
 /* ---------- Barra di navigazione (uguale su tutte le pagine) ---------- */
 .gnav{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(var(--nav-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
@@ -71,7 +67,6 @@ a:hover,a:focus-visible{background-size:100% 1px}
 main{display:grid;grid-template-columns:var(--cols)}
 main>*{grid-column:full;display:grid;grid-template-columns:var(--cols);align-content:start}
 main>*>*{grid-column:main}
-.page-top{padding-top:calc(var(--nav-h) + env(safe-area-inset-top,0px))}
 
 /* Titoli di sezione */
 .sec{padding-block:clamp(104px,14vw,184px) 0}
@@ -133,10 +128,6 @@ main>*>*{grid-column:main}
   .albums{gap:clamp(10px,2.4vh,20px)}
 }
 
-/* Piè di pagina */
-.foot{position:relative;z-index:4;border-top:1px solid var(--rule);padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));font-size:var(--t-meta);line-height:1.6;color:var(--faint)}
-.foot p{margin:0}
-
 /* ---------- Album ---------- */
 .opening{padding-block:clamp(104px,14vw,184px) 0}
 .lede{margin-bottom:clamp(88px,12vw,152px)}
@@ -144,8 +135,6 @@ main>*>*{grid-column:main}
 /* Capitoli */
 .ch{row-gap:clamp(32px,4.5vw,64px);padding-block:clamp(120px,15vw,200px) 0}
 .ch-head{display:grid;gap:16px;margin-bottom:clamp(8px,2vw,24px)}
-.ch-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:var(--t-body);font-weight:600;color:var(--accent)}
-.ch-meta span+span{color:var(--muted);font-weight:400}
 .ch-head h2{font:600 var(--t-h2)/1.04 var(--sans);letter-spacing:-.035em;margin:0;text-wrap:balance}
 .intro{margin:0;font:500 var(--t-intro)/1.45 var(--sans);letter-spacing:-.02em;color:var(--ink-2);text-wrap:pretty}
 
@@ -229,53 +218,30 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
 .chnav-list a[aria-current]{color:var(--ink);background:rgba(198,164,115,.12)}
 .chnav-list a[aria-current] span{color:var(--accent)}
 
-/* ---------- Mappa del percorso ---------- */
-.route-map{margin:0;display:grid;gap:20px}
-.opening>.route-map{grid-column:full}         /* la mappa occupa tutta la larghezza della pagina */
-.route-map .map-head{width:min(var(--max),100% - 2 * var(--gut));margin:0 auto 4px}   /* stessa colonna del resto della pagina */
-.map-head{display:grid;gap:8px;margin-bottom:4px}
-.map-head .kicker{margin:0;font-size:var(--t-body);font-weight:600;color:var(--accent)}
-.map-title{font:600 var(--t-h2)/1.04 var(--sans);letter-spacing:-.035em;margin:0;color:var(--ink)}
-/* la mappa non ha cornice: rilievo, fiumi e confini sfumano verso i bordi (route_map.py) */
-.map{display:block;width:100%;max-width:1800px;height:auto;margin:0 auto}
-.map-deg{display:none}
-.map a{background:none}
-.map-frame{fill:none;stroke:none}
-.map-deg{font:400 11px var(--sans);fill:var(--faint)}
-.map-border{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5;opacity:.45}
-.map-state{font:400 16px var(--sans);letter-spacing:.24em;fill:var(--muted);opacity:.7}
-.map-region{font:400 18px var(--sans);letter-spacing:.32em;fill:var(--muted);opacity:.38}
-.map-mount{fill:var(--relief)}
-.map-relief{font:300 15px var(--sans);fill:var(--muted)}
-.map-lake{fill:var(--water);fill-opacity:.3;stroke:var(--water);stroke-width:.8;stroke-linejoin:round}
-.map-river{fill:none;stroke:var(--water);stroke-linejoin:round;stroke-linecap:round;opacity:.75}
-.map-land{fill:var(--land)}
-.map-hill{opacity:var(--shade-op)}
-.map-high{opacity:var(--high-op)}
-.map-flood-shade{flood-color:var(--shade)}
-.map-flood-high{flood-color:var(--high)}
-.map-peak{fill:var(--muted);opacity:.8}
-.map-water{font:300 16px var(--sans);fill:var(--water)}
-.map-route{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.map-stop{fill:var(--accent);stroke:#000;stroke-width:3;transition:transform var(--t-hover) var(--ease);transform-box:fill-box;transform-origin:center}
-.map-num{font:500 10px var(--sans);fill:#000}
-.map-start{fill:var(--ink);stroke:#000;stroke-width:3}
-.map-way{fill:#000;stroke:var(--accent);stroke-width:2}
-.map-fc{fill:var(--muted)}
-.map-lab{font:600 27px var(--sans);letter-spacing:-.02em;fill:var(--ink);transition:fill var(--t-hover) var(--ease)}
-.map-sub,.map-small{font:400 15px var(--sans);fill:var(--muted)}
-.map-scale line{stroke:var(--ink-2);stroke-width:1.2}
-.map-link{cursor:pointer}
-.map-link:hover .map-lab,.map-link:focus-visible .map-lab{fill:var(--accent)}
-.map-link:hover .map-stop,.map-link:focus-visible .map-stop{transform:scale(1.15)}
-.map-link:focus{outline:none}
-.map-link:focus-visible .map-stop{stroke:var(--ink)}
-.map-mobile,.map-legend{display:none}
-.map-mobile .map-state{font-size:34px;letter-spacing:.18em}
-.map-mobile .map-small{font-size:30px}
+/* ---------- Mappa del percorso (trip_map.py) ----------
+   Dopo la frase d'apertura: una foto a tutta larghezza con sopra la strada percorsa, le tappe e i loro nomi.
+   Su schermi larghi la foto è intera; sul telefono si vede solo la parte attorno al percorso (--car, --mw, --ml, --mt)
+   e si usa il disegno con i nomi più grandi (.trip-m). */
+.opening>.trip{grid-column:full}
+/* mai più alta dello schermo: se serve si taglia il fondo della foto, mai il percorso (in alto) */
+.trip{position:relative;margin:0;overflow:hidden;height:min(var(--hv),100vh);height:min(var(--hv),100svh)}
+/* bordi alto e basso della foto sfumati nel nero della pagina (sotto il disegno, che resta nitido) */
+.trip::before,.trip::after{content:"";position:absolute;left:0;right:0;height:16%;z-index:1;pointer-events:none}
+.trip::before{top:0;background:linear-gradient(#000,rgba(0,0,0,0))}
+.trip::after{bottom:0;background:linear-gradient(rgba(0,0,0,0),#000)}
+.trip-in{position:relative;height:100%}
+.trip-in img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.trip svg{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible}
+.trip-m{display:none}
+.trip-road{fill:none;stroke:rgba(255,255,255,.92);stroke-linejoin:round;stroke-linecap:round}
+.trip-stop circle{fill:#fff}
+.trip-stop text{font-family:var(--sans);font-weight:600;fill:#fff}
+.trip svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.35))}
 @media (max-width:760px){
-  .map-desktop{display:none}
-  .map-mobile{display:block}
+  .trip{height:auto;aspect-ratio:var(--car)}
+  .trip-in{width:var(--mw);height:auto;aspect-ratio:var(--ar);margin-left:var(--ml);margin-top:var(--mt)}
+  .trip-d{display:none}
+  .trip-m{display:block}
 }
 
 /* ---------- Animazioni (identiche su tutte le pagine) ---------- */
@@ -303,6 +269,10 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
   }
 }
 @media (prefers-reduced-motion:no-preference){
+  /* mappa del percorso: la strada la disegna site.js; ogni tappa compare quando la linea ci passa
+     (--t, calcolato da trip_map.py, per la durata del disegno: 3.6 s) */
+  .js .trip:not(.on) .trip-stop{opacity:0}
+  .trip.on:not(.drawn) .trip-stop{animation:fade .7s var(--ease) both;animation-delay:calc(var(--t) * 3.6s)}
   /* mappa del mondo: dal nero, un'onda parte da Roma e scopre la mappa; i puntini dei luoghi si accendono al suo passaggio */
   .world.on:not(.done) .world-veil{display:block;animation:veil 3s cubic-bezier(.4,0,.7,1) both}
   .world.on .world-svg{animation:fade .5s linear both}

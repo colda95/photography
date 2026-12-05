@@ -4,9 +4,12 @@ __pycache__/
 *.tiff
 
 # foto originali (le cartelle dei capitoli): restano solo sul Mac. Sul sito vanno le copie in photos/web/, generate dalla build
-*/photos/*/
-!*/photos/web/
+album/*/photos/*/
+!album/*/photos/web/
 home/photos/*.jpg
 
 # cartella personale (libreria Foto e script): non fa parte del sito
 places/
+
+# immagini di prova delle conversazioni con Claude
+Claude outputs/

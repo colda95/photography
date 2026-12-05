@@ -1,71 +1,48 @@
 {
  "title": "Terra rossa",
- "place": "Arizona, Utah e Nevada",
- "dates": "5–11 aprile 2026",
  "hero_alt": "La US-163 verso Monument Valley all’ultima luce",
- "cover_alt": "La US-163 verso Monument Valley all’ultima luce",
  "lede": "Sette giorni nel Sud-Ovest americano, dalla Route 66 all’insegna di Las Vegas. Arenaria, strade dritte, animali al pascolo e molte sveglie prima dell’alba.",
  "meta_description": "Sette giorni nel Sud-Ovest americano, dai canyon all’insegna di Las Vegas. Arenaria, strade dritte, animali al pascolo e molte sveglie prima dell’alba.",
  "footer_copy": [
   "© 2026 Dario Coluzzi. Tutti i diritti riservati. Fotografie e testi non possono essere riprodotti senza autorizzazione scritta."
  ],
- "map_title": "Nove tappe, tre stati",
- "map_description": "Mappa del percorso tra Nevada, Arizona e Utah, con le tappe numerate come i capitoli",
- "map_credit": "Fiumi, laghi e confini: Natural Earth<br>Rilievo: NASA SRTM, tramite OpenTopography",
- "map_names": {
-  "1": "Grand Canyon",
-  "2": "Antelope Canyon",
-  "3": "Monument Valley",
-  "4": "Blue Mountains",
-  "5": "Arches",
-  "6": "Bryce Canyon",
-  "7": "Il Ranch",
-  "8": "Zion"
- },
+ "map_description": "Mappa del percorso tra Nevada, Arizona e Utah, disegnata sopra un tramonto dietro una fila di pini",
+ "map_credit": "Strade: © OpenStreetMap contributors, tramite GraphHopper",
  "chapters": {
   "1": {
    "title": "Grand Canyon",
-   "date": "5 aprile 2026",
    "intro": "Si parte da Las Vegas per la Route 66, immancabile, e nel pomeriggio si arriva sul bordo sud del Grand Canyon. Dal parapetto il canyon non ha misura: solo gli strati di roccia danno un ordine al paesaggio. Il primo stupore del viaggio arriva lì."
   },
   "2": {
    "title": "Antelope Canyon e Horseshoe Bend",
-   "date": "6 aprile 2026",
    "intro": "Due volti della stessa arenaria: sotto terra, nella fessura dell’Upper Antelope Canyon, e poi a picco sul fiume Colorado a Horseshoe Bend, fino all’ultimo temporale della sera. Ed è subito Indiana Jones."
   },
   "3": {
    "title": "Monument Valley",
-   "date": "7 aprile 2026",
    "intro": "La US-163 attraversa il confine tra Arizona e Utah e porta dentro il paesaggio dei film western: mandrie al pascolo, cavalli liberi e i grandi butte di arenaria rimasti in piedi dove tutto il resto è stato eroso. Il cielo è quello che da 77 anni fa da sfondo a Willy il Coyote e Beep Beep."
   },
   "4": {
    "title": "Blue Mountains",
-   "date": "7–8 aprile 2026",
    "intro": "Una notte in una cupola vicino a Monticello, sotto un cielo pieno di stelle, e un risveglio presto, con il teleobiettivo pronto per chi abita il bosco di ginepri."
   },
   "5": {
    "title": "Arches",
-   "date": "8 aprile 2026",
    "intro": "Oltre duemila archi di pietra censiti in un solo parco, e all’orizzonte le cime ancora innevate delle La Sal Mountains. In serata, la strada verso ovest è una sorpresa inenarrabile."
   },
   "6": {
    "title": "Bryce Canyon",
-   "date": "9 aprile 2026",
    "intro": "Sveglia prima dell’alba per vedere il sole entrare nell’anfiteatro, poi a piedi lungo il bordo e in auto lungo la strada panoramica, fino alle finestre di roccia più a sud."
   },
   "7": {
    "title": "Il Ranch",
-   "date": "9–10 aprile 2026",
    "intro": "Due notti in un ranch a est di Zion, tra pascoli, carri d’epoca e una mandria di bisonti che si lascia avvicinare nelle ore di luce morbida."
   },
   "8": {
    "title": "Zion",
-   "date": "10–11 aprile 2026",
    "intro": "Il parco più visitato dello Utah, raccontato soprattutto dai suoi abitanti: scoiattoli striati, pecore bighorn, cervi nel sottobosco. E il fiume che ha scavato il canyon."
   },
   "9": {
    "title": "Verso Las Vegas",
-   "date": "11 aprile 2026",
    "intro": "L’ultimo giorno è quasi tutto strada. La Interstate 15 taglia l’angolo nord-ovest dell’Arizona, entra in Nevada e arriva fino all’insegna più famosa di Las Vegas."
   }
  },

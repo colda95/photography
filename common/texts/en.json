@@ -7,10 +7,7 @@
   "albums": "Albums",
   "contact": "Contact"
  },
- "chapter": "Chapter",
  "chapters_nav": "Chapters",
- "route_kicker": "The route",
- "map_go": "Go to chapter",
  "open_full": "View full screen",
  "open_map": "View on map",
  "rotate": "Turn your phone sideways for a bigger view",
@@ -22,7 +19,6 @@
  "col_map": "Map",
  "all_albums": "All albums",
  "rights": "All rights reserved.",
- "foot": "© {year} {author}. All rights reserved. No photographs or text may be reproduced without written permission.",
  "date_format": "{m} {d}, {y}",
  "months": [
   "January",

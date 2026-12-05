@@ -13,6 +13,40 @@
   }
   navState(); window.addEventListener('scroll', navState, {passive:true}); window.addEventListener('resize', navState);
 
+  // Mappa del percorso (album): quando la mappa arriva al centro dello schermo (ed è caricata) la strada si disegna
+  // dal primo all'ultimo punto del .gpx, a velocità costante; le tappe compaiono al passaggio della linea (style.css, --t).
+  // Il disegno lo fa lo script con la lunghezza esatta della linea (--len, da trip_map.py): uguale su tutti i browser.
+  var trip = document.querySelector('.trip');
+  if (trip) {
+    var DRAW = 3600;
+    var roads = [].slice.call(trip.querySelectorAll('.trip-road'));
+    var len = function(p){ return parseFloat(p.style.getPropertyValue('--len')) || 1; };
+    if (still || !window.Element.prototype.animate) trip.classList.add('on', 'drawn');
+    else {
+      roads.forEach(function(p){ p.style.strokeDasharray = len(p); p.style.strokeDashoffset = len(p); });
+      var tim = trip.querySelector('img'), started = false, tq = false;
+      var go = function(){
+        if (started) return; started = true;
+        trip.classList.add('on');
+        roads.forEach(function(p){
+          p.animate([{strokeDashoffset: len(p)}, {strokeDashoffset: 0}], {duration: DRAW, easing: 'linear', fill: 'forwards'});
+        });
+      };
+      var check = function(){
+        tq = false;
+        if (started) return;
+        var r = trip.getBoundingClientRect();
+        if (r.top + r.height / 2 > innerHeight * 0.55 || r.bottom < 0) return;   // il centro della mappa non ha ancora passato metà schermo
+        window.removeEventListener('scroll', onScroll);
+        if (tim.complete && tim.naturalWidth) go();
+        else { tim.loading = 'eager'; tim.addEventListener('load', go, {once: true}); tim.addEventListener('error', go, {once: true}); setTimeout(go, 1500); }
+      };
+      var onScroll = function(){ if (!tq) { tq = true; requestAnimationFrame(check); } };
+      window.addEventListener('scroll', onScroll, {passive: true});
+      check();
+    }
+  }
+
   // Copertina: parte solo quando la foto è caricata e pronta, così non ci sono scatti
   if (cover) {
     var cimg = cover.querySelector('img'), done = false;
@@ -180,7 +214,7 @@
   if (still || !('IntersectionObserver' in window)) return;
 
   // Comparsa allo scorrimento: stessi tempi e stessa curva per tutto il sito
-  var sel = '.statement p, .sec-head, .alb, .lede, .map-head, .ch-head, .fig, .colophon h2, .colophon dl, .copy';
+  var sel = '.statement p, .sec-head, .alb, .lede, .ch-head, .fig, .colophon h2, .colophon dl, .copy';
   var els = [].slice.call(document.querySelectorAll(sel));
   els.forEach(function(el){
     // elementi affiancati compaiono uno dopo l'altro

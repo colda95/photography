@@ -14,17 +14,16 @@ album/usa-2026/             un album: tutto quello che lo riguarda sta qui (gli 
   photos/1-grand-canyon/    foto originali del capitolo 1, JPEG da 2880 px (da qui si leggono anche i dati di scatto)
   photos/2-antelope-canyon/ … una cartella per capitolo; solo sul Mac, non su GitHub
   photos/web/               copie in più misure, generate dalla build (non toccare)
-  texts/it.json, en.json    titolo, date, introduzioni, didascalie, testi della mappa
+  texts/it.json, en.json    titolo, introduzioni, didascalie, descrizione e crediti della mappa
   structure.json            foto di copertina e d'anteprima, impaginazione dei capitoli (facoltativa)
-  map/                      facoltativa: route.json (area, tappe, percorso, etichette),
-                            geodata.json (fiumi, laghi, confini), relief.png, elevation.png, modello del terreno .tif
+  map/                      facoltativa: la strada (un file .gpx) e le tappe (stops.json: nome, latitudine, longitudine)
 common/
   style.css                 stile di tutte le pagine (colori, testi, animazioni)
   site.js                   animazioni e barra di navigazione, su tutte le pagine
   album.js                  foto a schermo intero negli album
   og-red-earth.jpg          immagine mostrata quando si condivide un link del sito
   config.json               autore, indirizzo, email, GitHub, lingue, elenco degli album, foto di copertina della home, obiettivi
-  texts/it.json, en.json    testi comuni: menu, pulsanti, colophon, piè di pagina
+  texts/it.json, en.json    testi comuni: menu, pulsanti, colophon
   code/                     i programmi che generano le pagine
 ```
 
@@ -34,12 +33,17 @@ Le pagine `index.html` sono generate: non si modificano a mano (se lo fai, vedi 
 
 1. Crea in `album/` una cartella con un nome breve, in inglese e senza spazi, che sarà anche l'indirizzo: per esempio `album/iceland-2027/` → `…/album/iceland-2027/`.
 2. Esporta le foto da Lightroom in JPEG da 2880 px sul lato lungo e mettile in `album/iceland-2027/photos/`, una cartella per capitolo: `1-reykjavik/`, `2-costa-sud/`, … Il numero davanti dà l'ordine dei capitoli e li collega ai testi; il resto del nome serve solo a te. Dentro un capitolo le foto vanno in ordine di scatto. Per spostare una foto in un altro capitolo basta spostare il file; per toglierla, toglila dalla cartella. Le versioni leggere per il web le crea la build.
-3. Scrivi `album/iceland-2027/structure.json` (puoi copiare quello di `album/usa-2026`): foto d'apertura dell'album (`hero`), foto che compare a tutto schermo dietro il titolo dell'album nella home (`preview`, meglio diversa da `hero`), anno, software.
+3. Scrivi `album/iceland-2027/structure.json` (puoi copiare quello di `album/usa-2026`): foto d'apertura dell'album (`hero`), foto che compare a tutto schermo dietro il titolo dell'album nella home (`preview`, meglio diversa da `hero`), foto di sfondo della mappa del percorso (`map_photo`, facoltativa: non compare tra le foto dei capitoli), anno, software.
    L'impaginazione (`layout`) è facoltativa: un capitolo che non c'è viene impaginato in automatico (orizzontali alternate fra una grande e due affiancate, verticali a coppie o accanto a un'orizzontale). Per curarne uno a mano scrivi i suoi blocchi sotto il suo numero, per esempio `"layout": {"2": [...]}`.
    Blocchi: `["wide", foto]` (a tutta larghezza; `"full"` è lo stesso), `["group", [foto, foto, …]]`, `["offset", principale, laterale, invertito]`. Le foto della cartella che non metti nei blocchi vengono aggiunte in automatico in fondo al capitolo.
-4. Copia `album/usa-2026/texts/en.json` e scrivi titolo, date, i testi dei capitoli (chiave: il numero della cartella) e le didascalie (una per foto, con il nome del file come chiave). Se manca qualcosa la build lo segnala ma genera comunque la pagina: un capitolo senza testi prende il titolo dal nome della cartella.
+4. Copia `album/usa-2026/texts/en.json` e scrivi titolo, frase d'apertura, i testi dei capitoli (titolo e introduzione) (chiave: il numero della cartella) e le didascalie (una per foto, con il nome del file come chiave). Se manca qualcosa la build lo segnala ma genera comunque la pagina: un capitolo senza testi prende il titolo dal nome della cartella.
 5. Aggiungi `"iceland-2027"` in `albums` dentro `common/config.json`: l'ordine è quello della home.
-6. Mappa (facoltativa): `python3 common/code/make_map.py iceland-2027`. Ricava le tappe dalle coordinate GPS delle foto di ogni capitolo, calcola l'area, scarica fiumi, laghi, confini e nomi delle regioni da Natural Earth e sistema le etichette perché non si accavallino. Poi si può rifinire a mano `map/route.json` (punti intermedi del percorso, posizione delle etichette, nomi di fiumi e montagne) e i testi della mappa negli `texts/*.json`. Per il rilievo serve il modello del terreno: lo script spiega come scaricarlo. Senza cartella `map/` la pagina esce senza mappa.
+6. Mappa del percorso (facoltativa). Struttura di ogni album: copertina, frase d'apertura, foto a tutta larghezza con il percorso disegnato sopra (se c'è), poi i capitoli. Per averla:
+   - esporta la strada da GraphHopper Maps (graphhopper.com/maps, pulsante GPX) e mettila in `map/` (se ci sono più .gpx si usa il più recente);
+   - scrivi le tappe in `map/stops.json` (nome, latitudine, longitudine, in ordine di viaggio): i punti vanno sulla strada e i nomi si dispongono da soli;
+   - in `structure.json`: `map_photo` (la foto di sfondo, con molto cielo calmo nella parte alta; non compare tra le foto dei capitoli). Il percorso si mette da solo nel cielo, in alto al centro; solo se una foto lo richiede si può spostare con `map_box` (`[sinistra, alto, destra, basso]` in frazioni della foto);
+   - nei testi: `map_description` (descrizione per chi non vede la mappa) e `map_credit` (nel colophon: "Roads: © OpenStreetMap contributors, via GraphHopper").
+   La strada si disegna dal primo all'ultimo punto del .gpx e ogni tappa compare quando la linea ci passa; la foto sfuma nel nero in alto e in basso. Sul telefono si vede solo la parte della foto attorno al percorso, con i nomi più grandi. Senza questi dati la pagina esce senza mappa.
 7. Rigenera.
 
 ## Testi e lingue
@@ -61,8 +65,6 @@ Serve Python 3 con Pillow (`pip3 install Pillow`). Dalla cartella principale del
 python3 common/code/build_site.py                  # rigenera tutte le pagine
 python3 -m http.server 8000                          # anteprima su http://localhost:8000
 python3 common/code/import_texts.py usa-2026      # solo se hai corretto a mano l'HTML dell'album
-python3 common/code/make_map.py usa-2026 --force   # rifà da zero la mappa dell'album (perde le rifiniture a mano)
-python3 common/code/relief.py usa-2026            # ricalcola il rilievo della mappa (pip3 install numpy tifffile imagecodecs)
 ```
 
 ## Controllo dell'impaginazione
