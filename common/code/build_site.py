@@ -453,15 +453,16 @@ def render_home(albums, lang, meta, ver, world=None):
     year = max(al.info['year'] for al in albums)
     cover = CONFIG['home_cover']
     cover_dims = {k: Image.open(os.path.join(ROOT, v)).size for k, v in cover.items()}
-    cards = []
+    cards, bgs = [], []
     for k, al in enumerate(albums):
         A = al.texts(lang)
-        # anteprima nella home: una foto diversa dalla copertina dell'album ("preview" in structure.json)
-        # se gli album sono dispari, il primo occupa tutta la riga (style.css)
-        wide = k == 0 and len(albums) % 2 == 1
-        img = pic(al.photo(al.info.get("preview", al.info["hero"])), up, f'{MOBILE} 100vw, {MAIN_W}' if wide else f'{MOBILE} 100vw, calc({MAIN_W} / 2)')
-        cards.append(f'''      <a class="alb" href="{href(al.slug, lang, up)}"><div class="im"><img {img} alt="" loading="lazy" decoding="async"></div>'''
-                     f'''<div class="cap"><h3>{esc(A["title"])}</h3></div></a>
+        # elenco degli album: solo i titoli; al passaggio del puntatore (sul telefono: il titolo al centro dello schermo)
+        # dietro compare a tutto schermo la foto d'apertura dell'album, la stessa con cui si apre la sua pagina
+        hero = al.photo(al.info["hero"])
+        size = Image.open(os.path.join(ROOT, hero)).size
+        cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a></li>
+''')
+        bgs.append(f'''      <img {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">
 ''')
     email = CONFIG.get('email')
     mail = f'<a class="mail" href="mailto:{email}">{email}</a>' if email else ''
@@ -476,10 +477,14 @@ def render_home(albums, lang, meta, ver, world=None):
     <span class="cue" aria-hidden="true"></span>
   </header>
   <section class="statement"><p>{esc(T["home_sub"])}</p></section>
-{places_section(lang, T, world, up)}  <section class="sec" id="albums">
-    <div class="sec-head"><h2>{T["albums_h"]}</h2>{f'<p>{T["albums_p"]}</p>' if T.get("albums_p") else ''}</div>
-    <div class="albums">
-{"".join(cards)}    </div>
+{places_section(lang, T, world, up)}  <section class="sec stage" id="albums">
+    <div class="stage-bg" aria-hidden="true">
+{"".join(bgs)}    </div>
+    <div class="stage-list">
+      <div class="sec-head"><h2>{T["albums_h"]}</h2></div>
+      <ul class="albums">
+{"".join(cards)}      </ul>
+    </div>
   </section>
   <section class="sec contact" id="contact">
     <div class="sec-head"><h2>{T["contact_h"]}</h2><p>{T["contact_p"]}</p></div>

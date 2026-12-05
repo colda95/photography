@@ -135,6 +135,49 @@
     [].forEach.call(document.querySelectorAll('img[loading="lazy"]'), function(im){ pre.observe(im); });
   }
 
+  // Album: il titolo acceso fa comparire dietro, a tutto schermo, la foto d'apertura dell'album
+  var stage = document.querySelector('.stage');
+  if (stage) {
+    var albs = [].slice.call(stage.querySelectorAll('.alb')), bgs = [].slice.call(stage.querySelectorAll('.stage-bg img'));
+    var light = function(k){
+      stage.classList.toggle('act', k >= 0);
+      albs.forEach(function(a, i){ a.classList.toggle('on', i === k); });
+      bgs.forEach(function(im, i){ im.classList.toggle('on', i === k); });
+    };
+    // le foto si caricano quando la sezione si avvicina, così al passaggio compaiono subito
+    var warm = function(){ bgs.forEach(function(im){ im.loading = 'eager'; }); };
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { warm(); near.disconnect(); } }, {rootMargin: '150% 0px'});
+      near.observe(stage);
+    } else warm();
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(max-width:760px)').matches) {
+      albs.forEach(function(a, i){
+        a.addEventListener('mouseenter', function(){ light(i); });
+        a.addEventListener('focus', function(){ light(i); });
+        a.addEventListener('blur', function(){ light(-1); });
+      });
+      stage.querySelector('.albums').addEventListener('mouseleave', function(){ light(-1); });
+    } else {
+      // telefono: si accende il titolo più vicino al centro dello schermo (anche scorrendo di corsa);
+      // dopo l'ultimo titolo la sua foto resta, e sopra scorrono i contatti
+      var queuedMid = false;
+      var pick = function(){
+        queuedMid = false;
+        var c = innerHeight / 2, best = -1, dist = Infinity;
+        albs.forEach(function(a, i){
+          var r = a.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - c);
+          if (d < dist) { dist = d; best = i; }
+        });
+        // tornando su, la foto si spegne quando l'inizio della sezione è ancora sopra lo schermo (a un decimo d'altezza):
+        // così è sparita prima che rientri la mappa; scendendo si accende quando il primo titolo arriva al centro
+        if (stage.getBoundingClientRect().top > -innerHeight * 0.1) best = -1;
+        light(best);
+      };
+      window.addEventListener('scroll', function(){ if (!queuedMid) { queuedMid = true; requestAnimationFrame(pick); } }, {passive: true});
+      pick();
+    }
+  }
+
   if (still || !('IntersectionObserver' in window)) return;
 
   // Comparsa allo scorrimento: stessi tempi e stessa curva per tutto il sito

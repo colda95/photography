@@ -95,21 +95,34 @@ main>*>*{grid-column:main}
 .statement p,.lede{margin:0;font:600 clamp(26px,3.6vw,52px)/1.2 var(--sans);letter-spacing:-.035em;text-wrap:pretty;text-align:left}
 .statement p+p{margin-top:.8em;color:var(--muted)}
 
-/* Album: grandi foto d'anteprima con la didascalia sotto, due per riga su computer.
-   Se gli album sono dispari, il più recente occupa tutta la larghezza. */
-.albums{display:grid;grid-template-columns:1fr 1fr;gap:clamp(56px,7vw,96px) clamp(16px,2vw,28px)}
-.alb{display:block;background:none;color:var(--ink)}
-.alb:first-child:nth-last-child(odd){grid-column:1/-1}
-.alb .im{position:relative;overflow:hidden;border-radius:var(--radius);aspect-ratio:4/3;background:var(--surface)}
-.alb:first-child:nth-last-child(odd) .im{aspect-ratio:auto;height:min(70vh,680px)}
-.alb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease)}
-.alb:hover img,.alb:focus-visible img{transform:scale(1.03)}
-.alb .cap{margin-top:18px}
-.alb h3{font:600 var(--t-h3)/1.1 var(--sans);letter-spacing:-.03em;margin:0;transition:color var(--t-hover) var(--ease)}
-.alb:hover h3,.alb:focus-visible h3{color:var(--accent)}
-@media (max-width:760px){
-  .albums{grid-template-columns:1fr}
-  .alb .im,.alb:first-child:nth-last-child(odd) .im{aspect-ratio:4/3;height:auto}
+/* Album: solo l'elenco dei titoli, su nero. Al passaggio del puntatore (sul telefono: il titolo più vicino al centro
+   dello schermo) dietro compare a tutto schermo la foto d'apertura dell'album e gli altri titoli si attenuano.
+   La foto, con le sfumature in alto e in basso, è fissata allo schermo dietro tutta la pagina (z-index -1):
+   è sempre intera e centrata, e sopra scorrono solo i testi (album e contatti).
+   site.js aggiunge .act alla sezione e .on alla foto e al titolo. */
+.sec.stage,.places+.sec.stage{position:relative;padding-top:0;margin-top:clamp(40px,6vw,88px)}
+.stage>.stage-bg{position:fixed;inset:0;z-index:-1;height:100vh;height:100svh;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.stage-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);
+  transition:opacity .6s var(--ease),transform 3.2s var(--ease)}
+/* compare lentamente, sparisce in fretta (tornando su non deve restare sotto la mappa che rientra) */
+.stage-bg img.on{opacity:1;transform:none;transition:opacity 1.6s var(--ease),transform 3.2s var(--ease)}
+/* velo scuro dal lato dei titoli: restano leggibili anche sulle foto chiare */
+.stage-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,rgba(0,0,0,.1));
+  opacity:0;transition:opacity .6s var(--ease)}
+.stage.act .stage-bg::after{opacity:1;transition:opacity 1.6s var(--ease)}
+.stage>.stage-list{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding-block:calc(var(--nav-h) + 32px) 48px}
+.albums{list-style:none;margin:0;padding:0;display:grid;justify-items:start;gap:clamp(6px,1vw,14px)}
+.alb{display:inline-block;padding-block:.06em;background:none;color:var(--ink);
+  font:600 clamp(28px,3.4vw,50px)/1.08 var(--sans);letter-spacing:-.035em;transition:color var(--t-hover) var(--ease)}
+.stage.act .alb{color:rgba(236,231,223,.32)}
+.stage.act .alb.on{color:var(--ink)}
+@media (hover:none),(max-width:760px){
+  /* sul telefono si scorre: il primo e l'ultimo titolo devono poter arrivare al centro dello schermo */
+  .stage>.stage-list{justify-content:flex-start;padding-block:58vh 46vh;padding-block:58svh 46svh}
+  .albums{gap:16vh;gap:16svh}
+  .alb{font-size:clamp(28px,8vw,40px)}
 }
 
 /* Contatti */
