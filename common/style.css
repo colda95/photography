@@ -270,9 +270,9 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
 }
 @media (prefers-reduced-motion:no-preference){
   /* mappa del percorso: la strada la disegna site.js; ogni tappa compare quando la linea ci passa
-     (--t, calcolato da trip_map.py, per la durata del disegno: 3.6 s) */
+     (--t, calcolato da trip_map.py, per la durata del disegno: 5 s, DRAW in site.js) */
   .js .trip:not(.on) .trip-stop{opacity:0}
-  .trip.on:not(.drawn) .trip-stop{animation:fade .7s var(--ease) both;animation-delay:calc(var(--t) * 3.6s)}
+  .trip.on:not(.drawn) .trip-stop{animation:fade .7s var(--ease) both;animation-delay:calc(var(--t) * 5s)}
   /* mappa del mondo: dal nero, un'onda parte da Roma e scopre la mappa; i puntini dei luoghi si accendono al suo passaggio */
   .world.on:not(.done) .world-veil{display:block;animation:veil 3s cubic-bezier(.4,0,.7,1) both}
   .world.on .world-svg{animation:fade .5s linear both}

@@ -147,7 +147,7 @@ class TripMap:
             if not moved:
                 break
         out = [f'<svg class="{cls}" viewBox="0 0 {VW} {H:.0f}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">',
-               f'<path class="trip-road" d="{d}" style="--len:{length:.0f}" stroke-width="{stroke:.2f}"/>']
+               f'<path class="trip-road" d="{d}" stroke-width="{stroke:.2f}"/>']
         for i, s in enumerate(self.stops):
             (nx, ny), t = dots[i]
             _, x, y, _ = placed[i]
@@ -162,10 +162,10 @@ class TripMap:
         cx0, cy0, cx1, cy1 = self.crop(H)
         cw, ch = cx1 - cx0, cy1 - cy0
         # schermi larghi: foto intera larga quanto la finestra (a 1440 px un'unità del disegno vale 0.9 px)
-        wide = self.svg(H, 'trip-d', fs=16, ls=2.4, r=5, stroke=2.4, bounds=(0, 0, VW, H))
-        # telefono (circa 390 px): si vede il ritaglio, ingrandito; nomi a ~10 px, linea a ~1.8 px
+        wide = self.svg(H, 'trip-d', fs=16, ls=2.4, r=5, stroke=1.9, bounds=(0, 0, VW, H))
+        # telefono (circa 390 px): si vede il ritaglio, ingrandito; nomi a ~10 px, linea a ~1.4 px
         s = (390 / cw) / VW                      # px per unità del disegno sul telefono
-        mob = self.svg(H, 'trip-m', fs=10 / s, ls=.8 / s, r=3.2 / s, stroke=1.8 / s,
+        mob = self.svg(H, 'trip-m', fs=10 / s, ls=.8 / s, r=3.2 / s, stroke=1.4 / s,
                        bounds=(cx0 * VW, cy0 * H, cx1 * VW, cy1 * H), cw=.6)
         style = (f'--ar:{W0}/{H0};--hv:{100 * H0 / W0:.3f}vw;--car:{cw * W0:.0f}/{ch * H0:.0f};--mw:{100 / cw:.3f}%;'
                  f'--ml:{-100 * cx0 / cw:.3f}%;--mt:{-100 * cy0 / cw * H0 / W0:.3f}%')

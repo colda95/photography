@@ -15,28 +15,47 @@
 
   // Mappa del percorso (album): quando la mappa arriva al centro dello schermo (ed è caricata) la strada si disegna
   // dal primo all'ultimo punto del .gpx, a velocità costante; le tappe compaiono al passaggio della linea (style.css, --t).
-  // Il disegno lo fa lo script con la lunghezza esatta della linea (--len, da trip_map.py): uguale su tutti i browser.
+  // A ogni fotogramma la linea viene ridisegnata solo fino al punto raggiunto: segue sempre l'ordine del tracciato,
+  // su qualsiasi browser (niente trucchi con il tratteggio).
   var trip = document.querySelector('.trip');
   if (trip) {
-    var DRAW = 3600;
-    var roads = [].slice.call(trip.querySelectorAll('.trip-road'));
-    var len = function(p){ return parseFloat(p.style.getPropertyValue('--len')) || 1; };
-    if (still || !window.Element.prototype.animate) trip.classList.add('on', 'drawn');
+    var DRAW = 5000;
+    if (still || !window.requestAnimationFrame) trip.classList.add('on', 'drawn');
     else {
-      roads.forEach(function(p){ p.style.strokeDasharray = len(p); p.style.strokeDashoffset = len(p); });
+      var roads = [].slice.call(trip.querySelectorAll('.trip-road')).map(function(p){
+        var full = p.getAttribute('d'), nums = full.match(/-?[\d.]+/g).map(Number), pts = [], cum = [0];
+        for (var i = 0; i < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
+        for (i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        p.setAttribute('d', 'M' + pts[0][0] + ',' + pts[0][1]);
+        return {el: p, full: full, pts: pts, cum: cum};
+      });
+      var drawTo = function(r, f){            // f: frazione della lunghezza (0-1)
+        var L = f * r.cum[r.cum.length - 1], i = 1, d = 'M' + r.pts[0][0] + ',' + r.pts[0][1];
+        while (i < r.pts.length && r.cum[i] <= L) { d += ' L' + r.pts[i][0] + ',' + r.pts[i][1]; i++; }
+        if (i < r.pts.length) {
+          var a = r.pts[i - 1], b = r.pts[i], k = (L - r.cum[i - 1]) / ((r.cum[i] - r.cum[i - 1]) || 1);
+          d += ' L' + (a[0] + (b[0] - a[0]) * k).toFixed(1) + ',' + (a[1] + (b[1] - a[1]) * k).toFixed(1);
+        }
+        r.el.setAttribute('d', d);
+      };
       var tim = trip.querySelector('img'), started = false, tq = false;
       var go = function(){
         if (started) return; started = true;
         trip.classList.add('on');
-        roads.forEach(function(p){
-          p.animate([{strokeDashoffset: len(p)}, {strokeDashoffset: 0}], {duration: DRAW, easing: 'linear', fill: 'forwards'});
-        });
+        var t0 = null;
+        var frame = function(now){
+          if (t0 === null) t0 = now;
+          var f = Math.min(1, (now - t0) / DRAW);
+          roads.forEach(function(r){ if (f < 1) drawTo(r, f); else r.el.setAttribute('d', r.full); });
+          if (f < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
       };
       var check = function(){
         tq = false;
         if (started) return;
         var r = trip.getBoundingClientRect();
-        if (r.top + r.height / 2 > innerHeight * 0.55 || r.bottom < 0) return;   // il centro della mappa non ha ancora passato metà schermo
+        if (r.top + r.height / 2 > innerHeight * 0.72 || r.bottom < 0) return;   // il centro della mappa non è ancora salito a tre quarti dello schermo
         window.removeEventListener('scroll', onScroll);
         if (tim.complete && tim.naturalWidth) go();
         else { tim.loading = 'eager'; tim.addEventListener('load', go, {once: true}); tim.addEventListener('error', go, {once: true}); setTimeout(go, 1500); }
