@@ -5,7 +5,7 @@
  "nav": "Menu principale",
  "menu": {
   "albums": "Album",
-  "contact": "Contatti"
+  "about": "Chi sono"
  },
  "chapters_nav": "Capitoli",
  "open_full": "Apri a schermo intero",
@@ -35,5 +35,7 @@
   "dicembre"
  ],
  "time_12h": false,
- "home_link": "Home"
+ "home_link": "Home",
+ "info": "Altro",
+ "info_label": "Dati di scatto"
 }

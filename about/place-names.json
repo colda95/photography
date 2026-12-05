@@ -1,5 +1,5 @@
 {
- "_note": "Punti della mappa della home. Quelli con \"show\": true sono fissi: stanno in lat/lon, mostrano \"name\" e raccolgono i luoghi attorno. Gli altri si formano da soli dove ci sono luoghi (arrotondati a 10 km), senza nome: per mostrarne uno metti \"show\": true e scrivi il nome. Un nome fisso si può aggiungere a mano: nome, latitudine e longitudine del posto.",
+ "_note": "Punti della mappa del mondo. Quelli con \"show\": true sono fissi: stanno in lat/lon, mostrano \"name\" e raccolgono i luoghi attorno. Gli altri si formano da soli dove ci sono luoghi (arrotondati a 10 km), senza nome: per mostrarne uno metti \"show\": true e scrivi il nome. Un nome fisso si può aggiungere a mano: nome, latitudine e longitudine del posto.",
  "places": [
   {
    "lat": 37.9838,

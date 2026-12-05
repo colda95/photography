@@ -23,6 +23,12 @@
     else if(e.key==='ArrowRight'){e.preventDefault();show(cur+1);}
     else if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1);}
   });
+  // pulsante "More" sotto le foto: apre e chiude ora, coordinate e dati di scatto di quella foto
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.info'); if(!b)return;
+    var open=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',open); b.closest('figcaption').classList.toggle('open',open);
+  });
   document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
   document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
 })();

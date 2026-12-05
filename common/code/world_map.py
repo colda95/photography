@@ -1,15 +1,15 @@
-"""Mappa del mondo della home: i posti in cui ho fotografato.
+"""Mappa del mondo della pagina About: i posti in cui ho fotografato.
 
 Da dove vengono i luoghi:
   - places/foto_geo.sqlite (lo crea places/foto_geo.py dalla libreria Foto): resta solo sul Mac, non va su GitHub;
   - le coordinate GPS delle foto degli album.
 Privacy: le coordinate esatte non finiscono mai nella pagina. Ogni luogo viene prima arrotondato al centro della sua
-cella di una griglia di GRID_KM km e le date non si usano. Il risultato va in home/places.json, pubblicato: se il
+cella di una griglia di GRID_KM km e le date non si usano. Il risultato va in about/places.json, pubblicato: se il
 database non c'è (per esempio su un altro computer), la build usa quello.
 
 Disegno, nello stesso stile della mappa del percorso degli album: le coste come linee bianche sottili, e un punto
 bianco pieno per ogni posto. Dove i luoghi sono fitti diventano un punto solo (entro GROUP unità del disegno), posato
-su un luogo vero del gruppo, mai in mare. Alcuni punti hanno il nome, scritto in home/place-names.json: lì si
+su un luogo vero del gruppo, mai in mare. Alcuni punti hanno il nome, scritto in about/place-names.json: lì si
 correggono i nomi e si sceglie quali mostrare ("show"). I punti nuovi si aggiungono da soli al file, con un nome
 proposto in automatico (città importante più vicina, altrimenti la regione: servono i pacchetti reverse_geocoder e
 geonamescache, altrimenti il nome resta da scrivere). I nomi si dispongono da soli senza sovrapporsi.
@@ -32,7 +32,7 @@ COAST = (236, 231, 223)           # colore delle coste (--ink di style.css)
 COAST_SIMPLE = 0.7                # semplificazione delle coste (unità del disegno, largo W)
 GROUP = 6                         # luoghi più vicini di così (unità del disegno, largo W) diventano un punto solo
 LABELS = 16                       # quanti punti hanno il nome, di partenza (i più fotografati); poi decide place-names.json
-NAMES = 'home/place-names.json'
+NAMES = 'about/place-names.json'
 ORIGIN = (12.4964, 41.9028)       # Roma (lon, lat): da qui parte l'onda che scopre la mappa
 
 
@@ -55,7 +55,7 @@ def cell(lat, lon):
 
 
 def load_places(root, db_rel, out_rel, extra=()):
-    """Luoghi da disegnare: [(lat, lon)], già arrotondati. Aggiorna home/places.json."""
+    """Luoghi da disegnare: [(lat, lon)], già arrotondati. Aggiorna about/places.json."""
     db, out = os.path.join(root, db_rel), os.path.join(root, out_rel)
     if os.path.exists(db):
         con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
@@ -160,7 +160,7 @@ def _read_names(root):
 
 def _write_names(root, entries):
     path = os.path.join(root, NAMES)
-    txt = json.dumps({'_note': 'Punti della mappa della home. Quelli con "show": true sono fissi: stanno in lat/lon, mostrano '
+    txt = json.dumps({'_note': 'Punti della mappa del mondo. Quelli con "show": true sono fissi: stanno in lat/lon, mostrano '
                                '"name" e raccolgono i luoghi attorno. Gli altri si formano da soli dove ci sono luoghi '
                                '(arrotondati a 10 km), senza nome: per mostrarne uno metti "show": true e scrivi il nome. '
                                'Un nome fisso si può aggiungere a mano: nome, latitudine e longitudine del posto.',
@@ -214,7 +214,7 @@ def svg(root, places, label='', up='', counts=None):
              if max(p[0] for p in q) >= 0 and min(p[0] for p in q) <= W and max(p[1] for p in q) >= 0 and min(p[1] for p in q) <= H]
     polys = [q for q in (_simplify_ring(q, COAST_SIMPLE) for q in polys) if len(q) > 2]       # coste un po' semplificate
 
-    # punti. Prima quelli fissi con un nome (home/place-names.json, "show": true): ognuno raccoglie i luoghi entro
+    # punti. Prima quelli fissi con un nome (about/place-names.json, "show": true): ognuno raccoglie i luoghi entro
     # GROUP unità; poi i luoghi rimasti, dove sono fitti, diventano un punto solo, senza nome
     counts = counts or {}
     pts = [(pt(lo, la), (la, lo)) for la, lo in places]
@@ -231,7 +231,7 @@ def svg(root, places, label='', up='', counts=None):
     used = sorted(set(owner.values()))
     for j in range(len(pinned)):
         if j not in used:
-            print(f'  mappa della home: "{pinned[j]["name"]}" non ha luoghi vicini, non si mostra')
+            print(f'  mappa del mondo: "{pinned[j]["name"]}" non ha luoghi vicini, non si mostra')
     rest = [t for i, t in enumerate(pts) if i not in owner]
     groups = _groups(rest, lambda ll: counts.get(ll, 1))
     weight = lambda cells: sum(counts.get(c, 1) for c in cells)
@@ -258,7 +258,7 @@ def svg(root, places, label='', up='', counts=None):
                 e = entries[len(pinned) + i]
                 if e['name'] and e['name'] not in seen:
                     e['show'] = True; seen.add(e['name'])
-        print(f'  mappa della home: {len(new)} punti nuovi in {NAMES}')
+        print(f'  mappa del mondo: {len(new)} punti nuovi in {NAMES}')
     _write_names(root, entries)
     dots = [pinned[j]['xy'] for j in used] + [g['xy'] for g in groups]
     shown = sorted(((k, pinned[j]['name']) for k, j in enumerate(used)),
@@ -300,10 +300,10 @@ def svg(root, places, label='', up='', counts=None):
         my = Image.new('L', (1, hpx)); my.putdata(ramp(hpx, EDGE_Y)); my = my.resize(pic.size, Image.NEAREST)
         pic = Image.composite(pic, Image.new('RGB', pic.size, '#000'), ImageChops.multiply(mx, my)).convert('L')
         buf = io.BytesIO(); pic.save(buf, 'PNG', optimize=True); data = buf.getvalue()
-        out = os.path.join(root, 'home', f'world-{wpx}.png')
+        out = os.path.join(root, 'about', f'world-{wpx}.png')
         if not os.path.exists(out) or open(out, 'rb').read() != data:
             open(out, 'wb').write(data)
-        files.append((wpx, f'home/world-{wpx}.png')); data_all += data
+        files.append((wpx, f'about/world-{wpx}.png')); data_all += data
     ver = hashlib.md5(data_all).hexdigest()[:8]
     srcset = ', '.join(f'{up}{f}?v={ver} {w}w' for w, f in files)
     return (f'<div class="world-inner" style="--ar:{W / H:.4f};--rx:{rx / W * 100:.2f}%;--ry:{ry / H * 100:.2f}%">'

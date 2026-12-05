@@ -46,6 +46,7 @@ LANGS = tuple(CONFIG['languages'])             # la prima è la lingua principal
 MAIN = LANGS[0]
 UI = {l: read_json(COMMON, 'texts', f'{l}.json') for l in LANGS}                          # testi comuni
 HOME_UI = {l: {**UI[l], **read_json(ROOT, 'home', 'texts', f'{l}.json')} for l in LANGS}    # + testi della home
+ABOUT_UI = {l: {**UI[l], **read_json(ROOT, 'about', 'texts', f'{l}.json')} for l in LANGS}  # + testi della pagina About
 esc = html.escape
 _said = set()
 def warn(msg):
@@ -137,7 +138,7 @@ class Album:
 
     def check(self):
         assert self.chapters, f'{self.slug}/photos: nessuna cartella di capitolo (1-…, 2-…)'
-        for k in ('hero', 'preview', 'map_photo'):
+        for k in ('hero', 'preview', 'map_photo', 'og'):
             n = self.info.get(k, self.info['hero'])
             assert n in self.where, f'{self.slug}/structure.json: la foto "{k}" ({n}) non è in nessuna cartella di capitolo'
 
@@ -223,6 +224,7 @@ def fmt_time(t, T):
 
 # ---------- lingue ----------
 HOME = 'home'
+ABOUT = 'about'                       # pagina About: qualche riga su di me e la mappa dei luoghi
 
 def page_path(page, lang):
     """Percorso di una pagina (relativo alla radice del sito). page = HOME oppure il nome di un album.
@@ -263,8 +265,11 @@ def lang_script(lang, page, up):
 
 
 # ---------- parti comuni ----------
-def page_head(lang, title, desc, page, up, ver, year):
+def page_head(lang, title, desc, page, up, ver, year, og=None):
+    """og: (percorso, testo alternativo) dell'immagine di anteprima quando il link si condivide; senza, quella di config.json."""
     T = UI[lang]
+    og_path, og_alt = og or (CONFIG['og_image'], CONFIG.get('og_alt', AUTHOR))
+    og_url = f'{SITE_URL}{url(og_path)}?v={file_hash(og_path)}'
     alternates = ''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE_URL}{page_path(page, l)}">\n' for l in LANGS)
     if len(LANGS) > 1:
         alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{page_path(page, LANGS[1])}">\n'
@@ -286,21 +291,29 @@ def page_head(lang, title, desc, page, up, ver, year):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE_URL}{page_path(page, lang)}">
-<meta property="og:image" content="{SITE_URL}{CONFIG["og_image"]}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="{og_url}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="{OG_W}">
+<meta property="og:image:height" content="{OG_H}">
+<meta property="og:image:alt" content="{esc(og_alt)}">
 <meta property="og:locale" content="{T["locale"]}">
 {other}<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="{up}common/style.css?v={ver}">
+<meta name="twitter:image" content="{og_url}">
+<meta name="twitter:image:alt" content="{esc(og_alt)}">
+{"".join(f'<link rel="preload" href="{up}common/fonts/{f}" as="font" type="font/woff2" crossorigin>{chr(10)}' for f in FONTS)}<link rel="stylesheet" href="{up}common/style.css?v={ver}">
 <script src="{up}common/site.js?v={ver}" defer></script>
 </head>
-<body class="{'home' if page == HOME else 'album'}">
+<body class="{'home' if page == HOME else 'about' if page == ABOUT else 'album'}">
 '''
 
 def gnav(lang, page, up):
     """Barra di navigazione fissa: nome, sezioni della home, selettore di lingua."""
     T = UI[lang]; home = href(HOME, lang, up); h = '' if page == HOME else home
-    links = ''.join(f'<a href="{h}#{a}">{esc(t)}</a>' for a, t in T['menu'].items())
+    # "about" è una pagina a sé; le altre voci sono sezioni della home
+    cur = ' aria-current="page"' if page == ABOUT else ''
+    item = lambda a, t: (f'<a href="{href(ABOUT, lang, up)}"{cur}>{esc(t)}</a>' if a == ABOUT
+                         else f'<a href="{h}#{a}">{esc(t)}</a>')
+    links = ''.join(item(a, t) for a, t in T['menu'].items())
     return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>'
             f'<div class="gnav-links">{links}</div>{lang_switch(lang, page, up)}</nav></header>\n')
 
@@ -309,8 +322,33 @@ LIGHTBOX = ('<div class="lb" id="lb" hidden><img alt=""><p class="lb-cap"></p><p
             '<script src="{up}common/album.js?v={ver}"></script>\n')
 
 
+# ---------- anteprima per la condivisione (Open Graph) ----------
+# Quando si condivide il link di un album (WhatsApp, Telegram, Facebook, LinkedIn, X, iMessage…) compare
+# la sua foto di copertina, ritagliata a 1200×630 (il formato che tutti questi servizi mostrano per intero).
+OG_W, OG_H = 1200, 630
+FONTS = ('inter-latin.woff2', 'plex-serif-latin-300.woff2')   # caratteri usati da ogni pagina: il browser li scarica subito
+
+def file_hash(rel):
+    """Impronta breve di un file: cambia l'indirizzo dell'anteprima quando cambia l'immagine (i social la tengono in memoria)."""
+    return hashlib.md5(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest()[:8]
+
+def make_og(src, dest, focus=(0.5, 0.5)):
+    """Ritaglia src (relativo alla radice) a 1200×630 attorno a focus (x, y tra 0 e 1) e lo salva in dest.
+    Si rifà solo se manca o se la foto è più recente."""
+    s, d = os.path.join(ROOT, src), os.path.join(ROOT, dest)
+    if os.path.exists(d) and os.path.getmtime(d) >= os.path.getmtime(s):
+        return dest
+    with Image.open(s) as im:
+        icc = im.info.get('icc_profile')
+        out = ImageOps.fit(ImageOps.exif_transpose(im).convert('RGB'), (OG_W, OG_H), Image.LANCZOS, centering=tuple(focus))
+    out.save(d + '.tmp', 'JPEG', quality=80, optimize=True, progressive=True, icc_profile=icc)
+    os.replace(d + '.tmp', d)
+    return dest
+
+
 # ---------- foto: copie leggere in più misure ----------
 WEB = {}   # originale -> [(larghezza, copia)], riempito da build()
+GPS_DECIMALS = 3                  # coordinate sotto le foto: 3 decimali, circa 100 m
 MOBILE = '(max-width: 760px)'     # sotto questa larghezza le foto vanno una sotto l'altra (style.css)
 MAIN_W = 'min(1200px, 100vw)'     # larghezza della colonna principale
 
@@ -343,24 +381,35 @@ def render_album(al, lang, meta, ver):
         n[0] += 1
         title, text = A['captions'].get(name, ['', ''])
         m = meta[al.photo(name)]
+        # sotto la foto: titolo, didascalia e data; ora, coordinate e dati di scatto stanno dietro il pulsante "More"
+        # (album.js lo apre e chiude; senza JavaScript i dati si vedono sempre)
+        date = f'<span class="when"><i>{fmt_date(m["date"], T)}</i></span>' if m['date'] else ''
         parts = []
-        if m['date']:
-            parts.append(f'<i>{fmt_date(m["date"], T)}</i>')
         if name not in al.notime and m['time']:
             parts.append(f'<i>{fmt_time(m["time"], T)}</i>')
         gps = al.gps[name] if name in al.gps else m['gps']
         if gps:
             la, lo = gps
-            txt = f'{"N" if la >= 0 else "S"} {abs(la):.4f}°, {"E" if lo >= 0 else "W"} {abs(lo):.4f}°'   # lettera prima del numero
-            parts.append(f'<a href="https://www.openstreetmap.org/?mlat={la:.5f}&amp;mlon={lo:.5f}#map=13/{la:.5f}/{lo:.5f}" target="_blank" rel="noopener" title="{T["open_map"]}"><i>{txt}</i></a>')
+            # arrotondate a 3 decimali (circa 100 m), anche nel link alla mappa: si vede la zona, non il punto esatto
+            la, lo = round(la, GPS_DECIMALS), round(lo, GPS_DECIMALS)
+            txt = f'{"N" if la >= 0 else "S"} {abs(la):.{GPS_DECIMALS}f}°, {"E" if lo >= 0 else "W"} {abs(lo):.{GPS_DECIMALS}f}°'   # lettera prima del numero
+            parts.append(f'<a href="https://www.openstreetmap.org/?mlat={la}&amp;mlon={lo}#map=13/{la}/{lo}" target="_blank" rel="noopener" title="{T["open_map"]}"><i>{txt}</i></a>')
         where = f'<span class="where">{" · ".join(parts)}</span>' if parts else ''
+        cam = " · ".join("<i>" + esc(x) + "</i>" for x in m["exif"].split(" · ") if x)
+        cam = f'<span class="cam">{cam}</span>' if cam else ''
+        more = ''
+        if where or cam:
+            mid = f'm{n[0]}'
+            more = (f'<button class="info" type="button" aria-expanded="false" aria-controls="{mid}" title="{T["info_label"]}">{T["info"]}'
+                    f'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8 5 6.8l3-3"/></svg></button>'
+                    f'<span class="more" id="{mid}"><span class="more-in">{where}{cam}</span></span>')
         sizes = f'{MOBILE} 100vw, {MAIN_W}' if share == 1 else f'{MOBILE} 100vw, calc({MAIN_W} * {share:.3f})'
         img = (f'<img {pic(al.photo(name), up, sizes)} data-full="{largest(al.photo(name), up)}" '
                f'width="{m["w"]}" height="{m["h"]}" alt="{esc(title.rstrip("."))}" loading="lazy" decoding="async">')
         return (f'<figure class="fig {cls}" style="--r:{m["w"]/m["h"]:.4f}">\n'
                 f'  <button class="ph" type="button" aria-label="{T["open_full"]}: {esc(title)}">{img}</button>\n'
                 f'  <figcaption><span class="no">{n[0]:02d}</span><p class="cap"><strong>{esc(title)}</strong> {esc(text)}</p>'
-                f'<p class="meta">{where}<span class="cam">{" · ".join("<i>"+esc(x)+"</i>" for x in m["exif"].split(" · ") if x)}</span></p></figcaption>\n</figure>')
+                f'<div class="meta">{date}{more}</div></figcaption>\n</figure>')
 
     def block(b):
         k = b[0]
@@ -414,7 +463,8 @@ def render_album(al, lang, meta, ver):
         x0, _, x1, _ = al.map.crop(1600 * H0 / W0)
         map_html = '\n    ' + al.map.html(W0, H0, pic(mp, up, f'{MOBILE} {100 / (x1 - x0):.0f}vw, 100vw'), A.get('map_description', ''))
         map_row = f'\n      <div><dt>{T["col_map"]}</dt><dd>{A["map_credit"]}</dd></div>'
-    page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year) + gnav(lang, al.slug, up) + f'''<header class="cover">
+    og = (al.og, A['hero_alt'])
+    page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year, og) + gnav(lang, al.slug, up) + f'''<header class="cover">
   <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(A["hero_alt"])}" fetchpriority="high"></picture>
   <div class="cover-text">
     <h1>{esc(A["title"])}</h1>
@@ -442,7 +492,7 @@ def render_album(al, lang, meta, ver):
     write(f'{OUT}/{path}index.html', page)
 
 def places_section(lang, T, world, up, counts=None):
-    """Mappa del mondo della home (world_map.py): solo la mappa, senza titolo né didascalie."""
+    """Mappa del mondo della pagina About (world_map.py): solo la mappa, senza titolo né didascalie."""
     if not world:
         return ''
     label = esc(T['places_alt'])
@@ -451,7 +501,24 @@ def places_section(lang, T, world, up, counts=None):
   </section>
 '''
 
-def render_home(albums, lang, meta, ver, world=None, counts=None):
+def mail_link(big=False):
+    """Email (e GitHub, se c'è) per la sezione Contact della pagina About."""
+    email = CONFIG.get('email')
+    links = ([f'<a href="mailto:{email}">{email}</a>'] if email else []) + \
+            ([f'<a href="{CONFIG["github"]}" target="_blank" rel="noopener">GitHub</a>'] if CONFIG.get('github') else [])
+    return f'<p class="about-mail">{"".join(links)}</p>' if links else ''
+
+
+def contacts(T, lang, year, anchor=True):
+    """Riga in fondo alla home e alla pagina About: contatti a sinistra, copyright a destra."""
+    email = CONFIG.get('email')
+    mail = f'<a class="mail" href="mailto:{email}">{email}</a>' if email else ''
+    github = f'<a class="gh" href="{CONFIG["github"]}" target="_blank" rel="noopener">GitHub</a>' if CONFIG.get('github') else ''
+    ident = ' id="contact"' if anchor else ''
+    return (f'      <p class="contact"{ident}><span class="vh">{T["contact_h"]}. </span>{esc(T["contact_line"])} {mail}{github}</p>\n'
+            f'      <p class="stage-copy">© {year} {AUTHOR}. {UI[lang]["rights"]}</p>\n')
+
+def render_home(albums, lang, meta, ver):
     T = HOME_UI[lang]
     path = page_path(HOME, lang)
     up = '../' * path.count('/')
@@ -469,9 +536,6 @@ def render_home(albums, lang, meta, ver, world=None, counts=None):
 ''')
         bgs.append(f'''      <img {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">
 ''')
-    email = CONFIG.get('email')
-    mail = f'<a class="mail" href="mailto:{email}">{email}</a>' if email else ''
-    github = f'<a class="gh" href="{CONFIG["github"]}" target="_blank" rel="noopener">GitHub</a>' if CONFIG.get('github') else ''
     page = page_head(lang, f'{AUTHOR} · {T["home_title"]}', T['home_desc'].format(author=AUTHOR), HOME, up, ver, year) + gnav(lang, HOME, up) + f'''<main>
   <header class="cover">
     <picture>
@@ -482,7 +546,7 @@ def render_home(albums, lang, meta, ver, world=None, counts=None):
     <span class="cue" aria-hidden="true"></span>
   </header>
   <section class="statement"><p>{esc(T["home_sub"])}</p></section>
-{places_section(lang, T, world, up, counts)}  <section class="sec stage" id="albums">
+  <section class="sec stage" id="albums">
     <div class="stage-bg" aria-hidden="true">
 {"".join(bgs)}    </div>
     <div class="stage-list">
@@ -491,12 +555,34 @@ def render_home(albums, lang, meta, ver, world=None, counts=None):
 {"".join(cards)}      </ul>
     </div>
     <div class="stage-foot">
-      <p class="contact" id="contact"><span class="vh">{T["contact_h"]}. </span>{esc(T["contact_line"])} {mail}{github}</p>
-      <p class="stage-copy">© {year} {AUTHOR}. {UI[lang]["rights"]}</p>
-    </div>
+{contacts(T, lang, year)}    </div>
   </section>
 </main>
 ''' + '''<script>document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});</script>
+</body>
+</html>
+'''
+    write(f'{OUT}/{path}index.html', page)
+
+def render_about(albums, lang, ver, world, counts):
+    """Pagina About: qualche riga su di me, la mappa dei posti in cui ho fotografato e, in fondo, i contatti."""
+    T = ABOUT_UI[lang]
+    path = page_path(ABOUT, lang)
+    up = '../' * path.count('/')
+    year = max(al.info['year'] for al in albums)
+    text = ''.join(f'<p>{esc(p)}</p>' for p in T['about_text'])
+    page = page_head(lang, f'{T["about_title"]} · {AUTHOR}', T['about_desc'].format(author=AUTHOR), ABOUT, up, ver, year) + gnav(lang, ABOUT, up) + f'''<main>
+  <section class="sec about-intro">
+    <div class="sec-head"><h1>{esc(T["about_h"])}</h1></div>
+    <div class="about-text">{text}</div>
+  </section>
+{places_section(lang, T, world, up, counts)}  <section class="sec about-contact" id="contact">
+    <div class="sec-head"><h2>{esc(T["contact_h"])}</h2></div>
+    <p class="about-text">{esc(T["contact_line"])}</p>
+    {mail_link(big=True)}
+    <p class="about-copy">© {year} {AUTHOR}. {UI[lang]["rights"]}</p>
+  </section>
+</main>
 </body>
 </html>
 '''
@@ -514,17 +600,20 @@ def build():
         meta = dict(ex.map(process, sorted(paths)))
     for al in albums:
         al.arrange(meta)
+        # anteprima per la condivisione: "og" in structure.json (altrimenti la copertina), "og_focus" per spostare il ritaglio
+        al.og = make_og(al.photo(al.info.get('og', al.info['hero'])), f'{al.slug}/og.jpg', al.info.get('og_focus', (0.5, 0.5)))
     ver = hashlib.md5(b''.join(open(f'{COMMON}/{f}','rb').read() for f in ('style.css', 'album.js', 'site.js'))).hexdigest()[:8]
-    # luoghi per la mappa della home: database della libreria Foto (solo sul Mac) + GPS delle foto degli album
+    # luoghi per la mappa della pagina About: database della libreria Foto (solo sul Mac) + GPS delle foto degli album
     extra = [meta[al.photo(n)]['gps'] for al in albums for n in al.names if meta[al.photo(n)]['gps']]
     db = CONFIG.get('places_db', 'places/foto_geo.sqlite')
-    world = world_map.load_places(ROOT, db, 'home/places.json', extra)
+    world = world_map.load_places(ROOT, db, 'about/places.json', extra)
     counts = world_map.photo_counts(ROOT, db)          # solo sul Mac, non pubblicato: serve a ordinare i nomi della mappa
-    print(f'mappa della home: {len(world)} luoghi')
+    print(f'mappa del mondo (pagina About): {len(world)} luoghi')
     for lang in LANGS:
         for al in albums:
             render_album(al, lang, meta, ver)
-        render_home(albums, lang, meta, ver, world, counts)
+        render_home(albums, lang, meta, ver)
+        render_about(albums, lang, ver, world, counts)
     for al in albums:
         print(f'{al.slug}: {len(al.names)} foto, {len(al.chapters)} capitoli')
     print('lingue:', ', '.join(LANGS))
