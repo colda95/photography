@@ -59,7 +59,7 @@ def warn(msg):
 def blocks_photos(b):
     """Le foto di un blocco, in ordine."""
     if b[0] in ('full', 'wide'): return [b[1]]
-    if b[0] == 'group': return list(b[1])
+    if b[0] in ('group', 'row'): return list(b[1])
     if b[0] == 'offset': return [b[1], b[2]]
     raise ValueError(b[0])
 
@@ -86,6 +86,25 @@ def auto_layout(names, ratio):
             blocks.append(['offset', blocks.pop()[1], n, False]); i += 1
         else:
             blocks.append(['group', [n]]); i += 1
+    return blocks
+
+def rows_layout(names, ratio, target=3.4, most=3):
+    """Impaginazione compatta ("compact": true in structure.json): la prima foto del capitolo grande, poi righe
+    di 2-3 foto alla stessa altezza, ognuna larga in proporzione al suo formato (style.css: .group.rows).
+    Una riga si chiude quando le foto bastano a riempirla (somma dei formati >= target) o quando sono `most`.
+    Tutte le foto restano visibili: la pagina si accorcia perché le foto stanno affiancate."""
+    if not names:
+        return []
+    blocks, row = [['wide', names[0]]], []
+    for n in names[1:]:
+        row.append(n)
+        if sum(ratio(x) for x in row) >= target or len(row) == most:
+            blocks.append(['row', row]); row = []
+    if row:
+        if len(row) == 1 and len(blocks) > 1 and blocks[-1][0] == 'row' and len(blocks[-1][1]) < most + 1:
+            blocks[-1][1].append(row[0])       # una foto rimasta sola si aggiunge alla riga prima
+        else:
+            blocks.append(['row', row])
     return blocks
 
 class Album:
@@ -159,6 +178,8 @@ class Album:
             if given and extra:
                 print(f'{self.slug}, capitolo {ch["num"]}: impaginate in automatico in fondo al capitolo: {", ".join(extra)}')
             ch['blocks'] = given + auto_layout(extra, lambda n: info(n)['w'] / info(n)['h'])
+            if self.info.get('compact'):     # stesse foto e stesso ordine, impaginate in righe compatte
+                ch['blocks'] = rows_layout([n for b in ch['blocks'] for n in blocks_photos(b)], lambda n: info(n)['w'] / info(n)['h'])
         self.names = [n for ch in self.chapters for b in ch['blocks'] for n in blocks_photos(b)]
 
     def texts(self, lang):
@@ -317,7 +338,7 @@ def gnav(lang, page, up):
     return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>'
             f'<div class="gnav-links">{links}</div>{lang_switch(lang, page, up)}</nav></header>\n')
 
-LIGHTBOX = ('<div class="lb" id="lb" hidden><img alt=""><p class="lb-cap"></p><p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
+LIGHTBOX = ('<div class="lb" id="lb" hidden><img alt=""><p class="lb-cap"></p><p class="lb-meta"></p><p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
             '<rect x="9" y="3" width="10" height="22" rx="2"/><path d="M13 21.5h2"/></svg>{rotate}</p><button type="button" class="lb-x" aria-label="{close}">{close}</button></div>\n'
             '<script src="{up}common/album.js?v={ver}"></script>\n')
 
@@ -408,12 +429,15 @@ def render_album(al, lang, meta, ver):
                f'width="{m["w"]}" height="{m["h"]}" alt="{esc(title.rstrip("."))}" loading="lazy" decoding="async">')
         return (f'<figure class="fig {cls}" style="--r:{m["w"]/m["h"]:.4f}">\n'
                 f'  <button class="ph" type="button" aria-label="{T["open_full"]}: {esc(title)}">{img}</button>\n'
-                f'  <figcaption><span class="no">{n[0]:02d}</span><p class="cap"><strong>{esc(title)}</strong> {esc(text)}</p>'
+                f'  <figcaption><span class="no">{n[0]:02d}</span><p class="cap"><strong>{esc(title)}</strong> <span class="cap-t">{esc(text)}</span></p>'
                 f'<div class="meta">{date}{more}</div></figcaption>\n</figure>')
 
     def block(b):
         k = b[0]
         if k in ('full', 'wide'): return fig(b[1], 'wide')
+        if k == 'row':
+            r = {p: meta[al.photo(p)]['w'] / meta[al.photo(p)]['h'] for p in b[1]}
+            return '<div class="group rows">' + ''.join(fig(p, share=r[p] / sum(r.values())) for p in b[1]) + '</div>'
         if k == 'group':
             # nella riga ogni foto prende spazio in proporzione al suo formato (style.css: flex: var(--r))
             r = {p: meta[al.photo(p)]['w'] / meta[al.photo(p)]['h'] for p in b[1]}
@@ -426,17 +450,35 @@ def render_album(al, lang, meta, ver):
             return f'<div class="grid-offset{" rev" if rev else ""}">' + ''.join(fig(*f) for f in figs) + '</div>'
         raise ValueError(k)
 
+    compact = bool(al.info.get('compact'))
     chapters_html = ''
-    for ch in al.chapters:
+    for k, ch in enumerate(al.chapters):
         c = A['chapters'][ch['num']]
-        chapters_html += f'''<section class="ch" id="chapter-{arabic(ch["num"])}">
+        # fine capitolo (album compatti): "Next" e il titolo del capitolo dopo, per sapere dove si è e cosa viene
+        nxt = ''
+        if compact and k + 1 < len(al.chapters):
+            ch2 = al.chapters[k + 1]
+            nxt = (f'\n  <a class="ch-next" href="#chapter-{arabic(ch2["num"])}"><span>{T["next"]}</span>'
+                   f'<b>{esc(A["chapters"][ch2["num"]]["title"])}</b><i aria-hidden="true">→</i></a>')
+        chapters_html += f'''<section class="ch{" compact" if compact else ""}" id="chapter-{arabic(ch["num"])}">
   <header class="ch-head">
     <h2>{esc(c["title"])}</h2>
     <p class="intro">{esc(c["intro"])}</p>
   </header>
-  {"".join(block(b) for b in ch["blocks"])}
+  {"".join(block(b) for b in ch["blocks"])}{nxt}
 </section>
 '''
+    # indice all'inizio (album compatti): una copertina piccola per capitolo, con titolo e numero di foto
+    toc = ''
+    if compact and len(al.chapters) > 1:
+        cards = ''
+        for ch in al.chapters:
+            first = blocks_photos(ch['blocks'][0])[0]
+            cnt = sum(len(blocks_photos(b)) for b in ch['blocks'])
+            cards += (f'<li><a href="#chapter-{arabic(ch["num"])}"><img {pic(al.photo(first), up, f"{MOBILE} 50vw, 300px")} alt="" loading="lazy" decoding="async">'
+                      f'<span class="toc-n">{arabic(ch["num"])}</span><b>{esc(A["chapters"][ch["num"]]["title"])}</b>'
+                      f'<span class="toc-c">{T["n_photos"].format(n=cnt)}</span></a></li>')
+        toc = f'\n    <nav class="toc" aria-label="{T["toc"]}"><ol>{cards}</ol></nav>'
     # indice dei capitoli: compare in basso mentre si scorrono i capitoli (common/site.js), toccandolo si apre l'elenco
     tot = len(al.chapters)
     first = A['chapters'][al.chapters[0]['num']]['title'] if tot else ''
@@ -473,7 +515,7 @@ def render_album(al, lang, meta, ver):
 </header>
 <main>
   <section class="opening">
-    <p class="lede">{esc(A["lede"])}</p>{map_html}
+    <p class="lede">{esc(A["lede"])}</p>{map_html}{toc}
   </section>
 {chapters_html}
   <footer class="colophon">

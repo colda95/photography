@@ -37,5 +37,8 @@
  "time_12h": false,
  "home_link": "Home",
  "info": "Altro",
- "info_label": "Dati di scatto"
+ "info_label": "Dati di scatto",
+ "n_photos": "{n} foto",
+ "next": "Prossimo",
+ "toc": "Capitoli"
 }

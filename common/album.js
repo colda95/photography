@@ -1,13 +1,16 @@
 (function(){
-  var lb=document.getElementById('lb'), im=lb.querySelector('img'), cap=lb.querySelector('.lb-cap'), rot=lb.querySelector('.lb-rot');
+  var lb=document.getElementById('lb'), im=lb.querySelector('img'), cap=lb.querySelector('.lb-cap'), lbm=lb.querySelector('.lb-meta'), rot=lb.querySelector('.lb-rot');
   var portraitPhone=window.matchMedia('(orientation: portrait) and (max-width: 760px)');
   function hint(){ if(cur<0||lb.hidden)return; var i=figs[cur].querySelector('img'); rot.hidden=!(portraitPhone.matches && (+i.getAttribute('width'))/(+i.getAttribute('height'))>=1.6); }
   if(portraitPhone.addEventListener)portraitPhone.addEventListener('change',hint);
   var figs=[].slice.call(document.querySelectorAll('.fig')), cur=-1, last=null;
   function show(i){
     cur=(i+figs.length)%figs.length;
-    var f=figs[cur], src=f.querySelector('img'), t=f.querySelector('strong');
+    var f=figs[cur], src=f.querySelector('img'), t=f.querySelector('.cap');
     im.src=src.getAttribute('data-full')||src.currentSrc||src.src; im.alt=src.alt; cap.textContent=t?t.textContent:'';
+    // sotto la didascalia: data, ora, luogo e dati di scatto (sul telefono, negli album compatti, si leggono solo qui)
+    var parts=[].slice.call(f.querySelectorAll('.when,.where,.cam')).map(function(e){return e.textContent.trim();}).filter(Boolean);
+    if(lbm)lbm.textContent=parts.join(' · ');
     lb.hidden=false; hint(); document.body.style.overflow='hidden'; lb.querySelector('.lb-x').focus();
   }
   function hide(){lb.hidden=true;document.body.style.overflow='';if(last)last.focus();}

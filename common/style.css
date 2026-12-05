@@ -213,6 +213,39 @@ figcaption.open .info svg{transform:rotate(180deg)}
   .grid-offset>.span-main,.grid-offset>.side,.grid-offset.rev>.side,.grid-offset.rev>.span-main{grid-column:1/-1;grid-row:auto}
 }
 
+/* ---------- Album compatti ("compact": true in structure.json) ----------
+   Righe di 2-3 foto alla stessa altezza (larghe in proporzione al formato), didascalie più piccole;
+   in alto l'indice dei capitoli, a fine capitolo il rimando al successivo. */
+.group.rows{gap:clamp(12px,1.4vw,20px)}
+.rows figcaption{font-size:var(--t-meta);gap:4px}
+.rows figcaption .meta{font-size:12px}
+.ch.compact{row-gap:clamp(28px,3vw,44px)}
+@media (max-width:760px){
+  /* sul telefono: due foto per riga (tre se verticali); sotto ogni foto solo il titolo e "More",
+     la didascalia completa si legge a schermo intero */
+  .group.rows{flex-direction:row;flex-wrap:wrap;gap:24px 10px}
+  .group.rows>.fig{flex:var(--r) 1 calc(var(--r) * 108px);width:auto;gap:8px}
+  .rows .cap-t{display:none}
+  .rows figcaption{font-size:13px;line-height:1.35}
+  .rows figcaption .meta{display:none}      /* data e dati di scatto: a schermo intero */
+}
+.toc{margin-top:clamp(56px,8vw,104px)}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,220px),1fr));gap:clamp(16px,2vw,28px)}
+.toc a{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px;background:none;color:var(--ink)}
+.toc img{grid-column:1/-1;width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:10px;background:var(--surface);
+  transition:opacity var(--t-hover) var(--ease)}
+.toc-n{color:var(--accent);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
+.toc b{font:300 clamp(20px,1.8vw,24px)/1.2 var(--serif);letter-spacing:-.015em}
+.toc-c{grid-column:2;color:var(--faint);font-size:var(--t-meta)}
+@media (hover:hover){.toc a:hover img{opacity:.75}.toc a:hover b{color:var(--accent)}}
+.toc b{transition:color var(--t-hover) var(--ease)}
+.ch-next{display:flex;align-items:baseline;gap:14px;margin-top:clamp(24px,4vw,48px);padding-top:20px;border-top:1px solid var(--rule);background:none;color:var(--ink)}
+.ch-next span{color:var(--faint);font-size:var(--t-meta);letter-spacing:.06em;text-transform:uppercase}
+.ch-next b{font:300 clamp(24px,2.4vw,32px)/1.2 var(--serif);letter-spacing:-.02em;transition:color var(--t-hover) var(--ease)}
+.ch-next i{font-style:normal;color:var(--muted);transition:transform var(--t-hover) var(--ease),color var(--t-hover) var(--ease)}
+.ch-next:hover b,.ch-next:focus-visible b{color:var(--accent)}
+.ch-next:hover i,.ch-next:focus-visible i{transform:translateX(6px);color:var(--accent)}
+
 /* Colophon */
 .colophon{padding-block:clamp(136px,17vw,224px) clamp(72px,9vw,120px)}
 .colophon h2{font:300 var(--t-h2)/1.02 var(--serif);letter-spacing:-.03em;margin:0 0 32px}
@@ -228,6 +261,8 @@ figcaption.open .info svg{transform:rotate(180deg)}
 .lb{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);cursor:zoom-out}
 .lb img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;max-width:100%;max-height:calc(100% - 3rem);width:auto;height:auto;object-fit:contain}
 .lb p{margin:0;color:var(--ink-2);font-size:var(--t-small);text-align:center;max-width:70ch}
+.lb .lb-meta{margin-top:-10px;color:var(--faint);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
+.lb .lb-meta:empty{display:none}
 .lb-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:var(--gut);background:none;border:0;color:var(--muted);font:400 var(--t-meta) var(--sans);letter-spacing:.04em;padding:14px 4px;cursor:pointer}
 .lb-x:hover,.lb-x:focus-visible{color:var(--ink)}
 .lb-rot{display:flex;align-items:center;gap:10px;font-size:var(--t-meta)!important}
@@ -358,7 +393,7 @@ figcaption.open .info svg{transform:rotate(180deg)}
   /* schermo intero */
   .lb:not([hidden]){animation:fade calc(var(--t-open) * .8) var(--ease) both}
   .lb:not([hidden]) img{animation:zoom var(--t-open) var(--ease) .15s both}
-  .lb:not([hidden]) p{animation:fade var(--t-open) var(--ease) .45s both}
+  .lb:not([hidden]) p,.lb:not([hidden]) .lb-meta{animation:fade var(--t-open) var(--ease) .45s both}
   .lb-rot svg{animation:rot 2.4s ease-in-out infinite}
   /* indice dei capitoli: la pillola sale e si posa; l'elenco si apre dal pulsante e i titoli arrivano uno dopo l'altro */
   .js .chnav{transition:opacity var(--t-hover) var(--ease),transform var(--t-hover) var(--ease),visibility 0s linear var(--t-hover)}

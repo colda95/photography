@@ -37,5 +37,8 @@
  "time_12h": false,
  "home_link": "Home",
  "info": "More",
- "info_label": "Shooting details"
+ "info_label": "Shooting details",
+ "n_photos": "{n} photos",
+ "next": "Next",
+ "toc": "Chapters"
 }
