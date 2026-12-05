@@ -19,7 +19,7 @@
   "4": "Blue Mountains",
   "5": "Arches",
   "6": "Bryce Canyon",
-  "7": "The Ranch",
+  "7": "Il ranch",
   "8": "Zion"
  },
  "chapters": {
@@ -29,7 +29,7 @@
    "intro": "We leave Las Vegas on Route 66, because of course we do, and by mid-afternoon we’re standing on the South Rim of the Grand Canyon. From the railing there’s nothing to give it scale; only the bands of rock make any sense of it. That’s where the trip’s first real jaw-drop happens."
   },
   "2": {
-   "title": "Antelope Canyon and Horseshoe Bend",
+   "title": "Antelope & Horseshoe Bend",
    "date": "April 6, 2026",
    "intro": "Two sides of the same sandstone: deep underground in the slot of Upper Antelope Canyon, then perched high above the Colorado River at Horseshoe Bend, right up to the evening’s last thunderstorm. Cue the Indiana Jones theme."
   },
@@ -54,7 +54,7 @@
    "intro": "Up before dawn to watch the sun pour into the amphitheater, then a walk along the rim and a drive down the scenic road to the rock windows at the southern end."
   },
   "7": {
-   "title": "The Ranch",
+   "title": "Il ranch",
    "date": "April 9–10, 2026",
    "intro": "Two nights on a ranch east of Zion: pastures, old-time wagons and a herd of bison happy to let you get close when the light turns soft."
   },
@@ -64,7 +64,7 @@
    "intro": "Utah’s busiest national park, seen mostly through the eyes of its locals: chipmunks, bighorn sheep, deer in the brush. And the river that carved the whole thing."
   },
   "9": {
-   "title": "Into Las Vegas",
+   "title": "Verso Las Vegas",
    "date": "April 11, 2026",
    "intro": "The last day is mostly road. Interstate 15 clips the northwest corner of Arizona, crosses into Nevada and runs right up to the most famous sign in Las Vegas."
   }

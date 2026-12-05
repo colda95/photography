@@ -288,7 +288,7 @@ def gnav(lang, page, up):
     """Barra di navigazione fissa: nome, sezioni della home, selettore di lingua."""
     T = UI[lang]; home = href(HOME, lang, up); h = '' if page == HOME else home
     links = ''.join(f'<a href="{h}#{a}">{esc(t)}</a>' for a, t in T['menu'].items())
-    return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{AUTHOR}</a>'
+    return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>'
             f'<div class="gnav-links">{links}</div>{lang_switch(lang, page, up)}</nav></header>\n')
 
 def foot(lang, year):
@@ -436,13 +436,13 @@ def render_album(al, lang, meta, ver):
 ''' + chnav + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], up=up, ver=ver) + '</body>\n</html>\n'
     write(f'{OUT}/{path}index.html', page)
 
-def places_section(lang, T, world):
+def places_section(lang, T, world, up):
     """Mappa del mondo della home (world_map.py): solo la mappa, senza titolo né didascalie."""
     if not world:
         return ''
     label = esc(T['places_alt'])
     return f'''  <section class="sec places" id="places" aria-label="{label}">
-    <figure class="world"><div class="world-scroll">{world_map.svg(ROOT, world, label=label)}</div><span class="world-cue" aria-hidden="true"></span></figure>
+    <figure class="world">{world_map.svg(ROOT, world, label=label, up=up)}</figure>
   </section>
 '''
 
@@ -476,8 +476,8 @@ def render_home(albums, lang, meta, ver, world=None):
     <span class="cue" aria-hidden="true"></span>
   </header>
   <section class="statement"><p>{esc(T["home_sub"])}</p></section>
-{places_section(lang, T, world)}  <section class="sec" id="albums">
-    <div class="sec-head"><h2>{T["albums_h"]}</h2><p>{T["albums_p"]}</p></div>
+{places_section(lang, T, world, up)}  <section class="sec" id="albums">
+    <div class="sec-head"><h2>{T["albums_h"]}</h2>{f'<p>{T["albums_p"]}</p>' if T.get("albums_p") else ''}</div>
     <div class="albums">
 {"".join(cards)}    </div>
   </section>

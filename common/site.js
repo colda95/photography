@@ -91,26 +91,29 @@
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && chnav.classList.contains('open')) { setOpen(false); btn.focus(); } });
   }
 
-  // Mappa del mondo (home): su telefono si apre centrata sull'Europa; i punti compaiono quando la mappa entra nello schermo
+  // Mappa del mondo (home): l'onda che la scopre parte quando la mappa è quasi tutta sullo schermo
   var world = document.querySelector('.world');
   if (world) {
-    var wsc = world.querySelector('.world-scroll'), wm = world.querySelector('.world-svg');
-    var center = function(){
-      if (wm && wsc.scrollWidth > wsc.clientWidth)
-        wsc.scrollLeft = wm.getBoundingClientRect().width * parseFloat(wm.getAttribute('data-focus') || '.5') - wsc.clientWidth / 2;
-    };
-    // se la mappa è più larga dello schermo si può trascinare: compare l'indicatore, che sparisce al primo movimento
-    var drag = function(){ world.classList.toggle('drag', wsc.scrollWidth > wsc.clientWidth + 2); };
-    center(); drag();
-    var start = wsc.scrollLeft;
-    wsc.addEventListener('scroll', function(){ if (Math.abs(wsc.scrollLeft - start) > 12) world.classList.add('moved'); }, {passive: true});
-    if (window.matchMedia) window.matchMedia('(orientation: portrait)').addListener(function(){ center(); drag(); start = wsc.scrollLeft; });
-    window.addEventListener('load', function(){ if (!world.classList.contains('moved')) { center(); drag(); start = wsc.scrollLeft; } });
-    if (still || !('IntersectionObserver' in window)) world.classList.add('on');
+    var wm = world.querySelector('.world-svg');
+    if (still || !('IntersectionObserver' in window)) world.classList.add('on', 'done');
     else {
       var wo = new IntersectionObserver(function(es){
-        es.forEach(function(e){ if (e.isIntersecting) { world.classList.add('on'); wo.disconnect(); } });
-      }, {threshold: 0.2});
+        es.forEach(function(e){
+          if (!e.isIntersecting) return;
+          wo.disconnect();
+          // l'onda parte quando il disegno della mappa è pronto (al massimo dopo un secondo e mezzo)
+          var go = function(){
+            if (world.classList.contains('on')) return;
+            world.classList.add('on');
+            // a onda finita il velo sparisce del tutto: niente elementi giganti mentre si scorre la pagina
+            var veil = world.querySelector('.world-veil'), done = function(){ world.classList.add('done'); };
+            if (veil) veil.addEventListener('animationend', done, {once: true});
+            setTimeout(done, 3600);
+          };
+          if (wm.complete && wm.naturalWidth) go();
+          else { wm.addEventListener('load', go, {once: true}); setTimeout(go, 1500); }
+        });
+      }, {threshold: 0.55, rootMargin: '0px 0px -20% 0px'});   // l'onda parte quando metà della mappa è salita sopra l'ultimo quinto dello schermo
       wo.observe(world);
     }
   }

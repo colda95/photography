@@ -268,28 +268,19 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
 /* Profondità della copertina: solo con mouse o trackpad (sui telefoni lo scorrimento a dito la renderebbe a scatti).
    Dove il browser lo supporta la gestisce da solo, in modo fluido; altrimenti ci pensa site.js. */
 /* mappa del mondo (home): i posti in cui ho fotografato. La terra è fatta di puntini grigi; quelli dei luoghi sono ocra.
-   Niente cornice: i bordi sfumano nel nero. Statica; su telefono è più alta e si scorre di lato, aperta sull'Europa (site.js) */
+   Niente cornice: i bordi sfumano nel nero. Statica e uguale su computer e telefono: sempre larga quanto la pagina */
 .places{padding-block:clamp(8px,2vw,24px) 0}
 .places+.sec{padding-top:clamp(40px,6vw,88px)}   /* la mappa sfuma in alto e in basso: può stare vicina ai testi */
 .places>.world{grid-column:full;margin:0;display:grid}
 .world-svg{display:block;width:100%;max-width:1800px;height:auto;margin:0 auto}
-.world-grid{fill:none;stroke:#3a3632;stroke-linecap:round}
-.world-dot{fill:var(--accent);transform-box:fill-box;transform-origin:center}
-.world-reveal{transform-box:fill-box;transform-origin:center}   /* l'onda che scopre la mappa partendo da Roma */
-/* su telefono, quando la mappa si può trascinare: linea con un tratto che va avanti e indietro, gemella di quella
-   sotto la copertina; sparisce appena la mappa viene spostata (site.js aggiunge .drag e .moved) */
-.world-cue{display:none;justify-self:center;position:relative;width:56px;height:1px;margin-top:20px;background:rgba(255,255,255,.25);overflow:hidden;transition:opacity var(--t-hover) var(--ease)}
-.world-cue::after{content:"";position:absolute;left:0;top:0;width:50%;height:1px;background:#fff}
-.world.drag .world-cue{display:block}
-.world.moved .world-cue{opacity:0}
-.js .world:not(.on) .world-dot{opacity:0;transform:scale(.2)}
-.js .world:not(.on) .world-reveal{transform:scale(0)}
-@media (max-width:760px){
-  .world-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .world-scroll::-webkit-scrollbar{display:none}
-  /* larghezza scritta esplicitamente dalle proporzioni del disegno (--ar): Safari non sempre la ricava da solo */
-  .world-svg{max-width:none;height:min(110vw,440px);width:calc(min(110vw,440px) * var(--ar))}
-}
+/* onda che scopre la mappa partendo da Roma: sopra la mappa (un'immagine ferma) c'è un velo nero con un buco dal bordo
+   morbido centrato su Roma (--rx, --ry). Si anima solo l'ingrandimento del velo, che il browser fa con la scheda grafica
+   senza ridisegnare nulla: per questo l'onda è fluida. Prima dell'onda la mappa è nascosta; il velo esiste solo durante
+   l'onda (site.js aggiunge .on all'inizio e .done alla fine) */
+.world-inner{position:relative;overflow:hidden;max-width:1800px;margin:0 auto}
+.world-veil{position:absolute;left:var(--rx);top:var(--ry);width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;pointer-events:none;
+  background:radial-gradient(closest-side,transparent 0,transparent 2%,#000 3.2%);transform:scale(.56);display:none}
+.js .world:not(.on) .world-svg{opacity:0}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .cover picture{will-change:transform}
   @supports (animation-timeline:scroll()){
@@ -299,9 +290,8 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
 }
 @media (prefers-reduced-motion:no-preference){
   /* mappa del mondo: dal nero, un'onda parte da Roma e scopre la mappa; i puntini dei luoghi si accendono al suo passaggio */
-  .world-cue::after{animation:cue-x 2.4s var(--ease) infinite alternate}
-  .world-reveal{transition:transform 3s linear}   /* velocità costante: i puntini accesi restano al passo con l'onda */
-  .world-dot{transition:opacity .6s var(--ease) calc(var(--d) * 3s),transform .8s var(--ease) calc(var(--d) * 3s)}
+  .world.on:not(.done) .world-veil{display:block;animation:veil 3s cubic-bezier(.4,0,.7,1) both}
+  .world.on .world-svg{animation:fade .5s linear both}
   /* copertina: la foto si assesta lentamente, poi compare il testo */
   /* finché la foto non è pronta, copertina e titolo restano nascosti; poi partono insieme (site.js aggiunge .ready) */
   .js .cover:not(.ready) img,.js .cover:not(.ready) .cover-text,.js .cover:not(.ready) .cue{opacity:0}
@@ -343,7 +333,7 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var
   @keyframes swap{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
   @keyframes title{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
   @keyframes zoom{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-  @keyframes cue-x{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+  @keyframes veil{from{transform:scale(.56)}to{transform:scale(28)}}
   @keyframes cue{0%{transform:translateY(-100%)}60%,100%{transform:translateY(200%)}}
   @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 }

@@ -38,5 +38,6 @@
   "November",
   "December"
  ],
- "time_12h": false
+ "time_12h": false,
+ "home_link": "Home"
 }
