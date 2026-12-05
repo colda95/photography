@@ -97,21 +97,21 @@ main>*>*{grid-column:main}
 
 /* Album: solo l'elenco dei titoli, su nero. Al passaggio del puntatore (sul telefono: il titolo più vicino al centro
    dello schermo) dietro compare a tutto schermo la foto d'apertura dell'album e gli altri titoli si attenuano.
-   La foto, con le sfumature in alto e in basso, è fissata allo schermo dietro tutta la pagina (z-index -1):
-   è sempre intera e centrata, e sopra scorrono solo i testi (album e contatti).
+   La foto, con le sfumature in alto e in basso, è fissata allo schermo: è sempre intera e centrata.
+   Sta SOPRA tutto il resto della pagina (copertina, mappa) e sotto solo ai testi degli album, ai contatti e alla barra:
+   così niente può coprirla e tagliarla; quando si spegne sfuma e lascia riapparire quello che c'è sotto.
    site.js aggiunge .act alla sezione e .on alla foto e al titolo. */
 .sec.stage,.places+.sec.stage{position:relative;padding-top:0;margin-top:clamp(40px,6vw,88px)}
-.stage>.stage-bg{position:fixed;inset:0;z-index:-1;height:100vh;height:100svh;overflow:hidden;pointer-events:none;
+.stage>.stage-bg{position:fixed;inset:0;z-index:3;height:100vh;height:100svh;overflow:hidden;pointer-events:none;
   -webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 .stage-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);
-  transition:opacity .6s var(--ease),transform 3.2s var(--ease)}
-/* compare lentamente, sparisce in fretta (tornando su non deve restare sotto la mappa che rientra) */
-.stage-bg img.on{opacity:1;transform:none;transition:opacity 1.6s var(--ease),transform 3.2s var(--ease)}
+  transition:opacity 1.6s var(--ease),transform 3.2s var(--ease)}
+.stage-bg img.on{opacity:1;transform:none}
 /* velo scuro dal lato dei titoli: restano leggibili anche sulle foto chiare */
 .stage-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,rgba(0,0,0,.1));
-  opacity:0;transition:opacity .6s var(--ease)}
-.stage.act .stage-bg::after{opacity:1;transition:opacity 1.6s var(--ease)}
-.stage>.stage-list{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transition:opacity 1.6s var(--ease)}
+.stage.act .stage-bg::after{opacity:1}
+.stage>.stage-list{position:relative;z-index:4;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
   padding-block:calc(var(--nav-h) + 32px) 48px}
 .albums{list-style:none;margin:0;padding:0;display:grid;justify-items:start;gap:clamp(6px,1vw,14px)}
 .alb{display:inline-block;padding-block:.06em;background:none;color:var(--ink);
@@ -126,14 +126,14 @@ main>*>*{grid-column:main}
 }
 
 /* Contatti */
-.contact{padding-bottom:clamp(104px,14vw,184px)}
+.contact{position:relative;z-index:4;padding-bottom:clamp(104px,14vw,184px)}
 .contact .sec-head{margin-bottom:14px}
 .contact .mail{justify-self:start;font:400 var(--t-intro)/1.45 var(--sans);color:var(--ink);word-break:break-word;background:none;transition:color var(--t-hover) var(--ease)}
 .contact .mail:hover,.contact .mail:focus-visible{color:var(--accent)}
 .contact ul{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 32px;font-size:var(--t-small)}
 
 /* Piè di pagina */
-.foot{border-top:1px solid var(--rule);padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));font-size:var(--t-meta);line-height:1.6;color:var(--faint)}
+.foot{position:relative;z-index:4;border-top:1px solid var(--rule);padding-block:24px calc(32px + env(safe-area-inset-bottom,0px));font-size:var(--t-meta);line-height:1.6;color:var(--faint)}
 .foot p{margin:0}
 
 /* ---------- Album ---------- */
