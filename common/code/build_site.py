@@ -441,17 +441,17 @@ def render_album(al, lang, meta, ver):
 ''' + chnav + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], up=up, ver=ver) + '</body>\n</html>\n'
     write(f'{OUT}/{path}index.html', page)
 
-def places_section(lang, T, world, up):
+def places_section(lang, T, world, up, counts=None):
     """Mappa del mondo della home (world_map.py): solo la mappa, senza titolo né didascalie."""
     if not world:
         return ''
     label = esc(T['places_alt'])
     return f'''  <section class="sec places" id="places" aria-label="{label}">
-    <figure class="world">{world_map.svg(ROOT, world, label=label, up=up)}</figure>
+    <figure class="world">{world_map.svg(ROOT, world, label=label, up=up, counts=counts)}</figure>
   </section>
 '''
 
-def render_home(albums, lang, meta, ver, world=None):
+def render_home(albums, lang, meta, ver, world=None, counts=None):
     T = HOME_UI[lang]
     path = page_path(HOME, lang)
     up = '../' * path.count('/')
@@ -482,7 +482,7 @@ def render_home(albums, lang, meta, ver, world=None):
     <span class="cue" aria-hidden="true"></span>
   </header>
   <section class="statement"><p>{esc(T["home_sub"])}</p></section>
-{places_section(lang, T, world, up)}  <section class="sec stage" id="albums">
+{places_section(lang, T, world, up, counts)}  <section class="sec stage" id="albums">
     <div class="stage-bg" aria-hidden="true">
 {"".join(bgs)}    </div>
     <div class="stage-list">
@@ -517,12 +517,14 @@ def build():
     ver = hashlib.md5(b''.join(open(f'{COMMON}/{f}','rb').read() for f in ('style.css', 'album.js', 'site.js'))).hexdigest()[:8]
     # luoghi per la mappa della home: database della libreria Foto (solo sul Mac) + GPS delle foto degli album
     extra = [meta[al.photo(n)]['gps'] for al in albums for n in al.names if meta[al.photo(n)]['gps']]
-    world = world_map.load_places(ROOT, CONFIG.get('places_db', 'places/foto_geo.sqlite'), 'home/places.json', extra)
+    db = CONFIG.get('places_db', 'places/foto_geo.sqlite')
+    world = world_map.load_places(ROOT, db, 'home/places.json', extra)
+    counts = world_map.photo_counts(ROOT, db)          # solo sul Mac, non pubblicato: serve a ordinare i nomi della mappa
     print(f'mappa della home: {len(world)} luoghi')
     for lang in LANGS:
         for al in albums:
             render_album(al, lang, meta, ver)
-        render_home(albums, lang, meta, ver, world)
+        render_home(albums, lang, meta, ver, world, counts)
     for al in albums:
         print(f'{al.slug}: {len(al.names)} foto, {len(al.chapters)} capitoli')
     print('lingue:', ', '.join(LANGS))

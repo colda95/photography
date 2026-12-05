@@ -1,0 +1,383 @@
+{
+ "_note": "Punti della mappa della home. Quelli con \"show\": true sono fissi: stanno in lat/lon, mostrano \"name\" e raccolgono i luoghi attorno. Gli altri si formano da soli dove ci sono luoghi (arrotondati a 10 km), senza nome: per mostrarne uno metti \"show\": true e scrivi il nome. Un nome fisso si può aggiungere a mano: nome, latitudine e longitudine del posto.",
+ "places": [
+  {
+   "lat": 37.9838,
+   "lon": 23.7275,
+   "name": "Athens",
+   "show": true
+  },
+  {
+   "lat": 41.3874,
+   "lon": 2.1686,
+   "name": "Barcelona",
+   "show": true
+  },
+  {
+   "lat": 52.52,
+   "lon": 13.405,
+   "name": "Berlin",
+   "show": true
+  },
+  {
+   "lat": 18.43,
+   "lon": -68.97,
+   "name": "Dominican Republic",
+   "show": true
+  },
+  {
+   "lat": 55.9533,
+   "lon": -3.1883,
+   "name": "Edinburgh",
+   "show": true
+  },
+  {
+   "lat": 41.0082,
+   "lon": 28.9784,
+   "name": "Istanbul",
+   "show": true
+  },
+  {
+   "lat": 29.3759,
+   "lon": 47.9774,
+   "name": "Kuwait",
+   "show": true
+  },
+  {
+   "lat": 38.7223,
+   "lon": -9.1393,
+   "name": "Lisbon",
+   "show": true
+  },
+  {
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "name": "London",
+   "show": true
+  },
+  {
+   "lat": 34.0522,
+   "lon": -118.2437,
+   "name": "Los Angeles",
+   "show": true
+  },
+  {
+   "lat": 40.7128,
+   "lon": -74.006,
+   "name": "New York City",
+   "show": true
+  },
+  {
+   "lat": 48.8566,
+   "lon": 2.3522,
+   "name": "Paris",
+   "show": true
+  },
+  {
+   "lat": 37.7749,
+   "lon": -122.4194,
+   "name": "San Francisco",
+   "show": true
+  },
+  {
+   "lat": 58.97,
+   "lon": 5.7331,
+   "name": "Stavanger",
+   "show": true
+  },
+  {
+   "lat": 59.3293,
+   "lon": 18.0686,
+   "name": "Stockholm",
+   "show": true
+  },
+  {
+   "lat": 28.29,
+   "lon": -16.63,
+   "name": "Tenerife",
+   "show": true
+  },
+  {
+   "lat": 37.0,
+   "lon": -111.4,
+   "name": "The Southwest",
+   "show": true
+  },
+  {
+   "lat": 48.2082,
+   "lon": 16.3738,
+   "name": "Vienna",
+   "show": true
+  },
+  {
+   "lat": 24.479,
+   "lon": 54.632,
+   "name": "Abu Dhabi",
+   "show": false
+  },
+  {
+   "lat": 52.416,
+   "lon": 4.934,
+   "name": "Amsterdam",
+   "show": false
+  },
+  {
+   "lat": 37.145,
+   "lon": -109.935,
+   "name": "Arizona",
+   "show": false
+  },
+  {
+   "lat": 36.696,
+   "lon": -110.41,
+   "name": "Arizona",
+   "show": false
+  },
+  {
+   "lat": 36.067,
+   "lon": -112.077,
+   "name": "Arizona",
+   "show": false
+  },
+  {
+   "lat": 35.259,
+   "lon": -112.708,
+   "name": "Arizona",
+   "show": false
+  },
+  {
+   "lat": 40.828,
+   "lon": 16.917,
+   "name": "Bari",
+   "show": false
+  },
+  {
+   "lat": 44.511,
+   "lon": 11.4,
+   "name": "Bologna",
+   "show": false
+  },
+  {
+   "lat": 46.488,
+   "lon": 11.155,
+   "name": "Bolzano",
+   "show": false
+  },
+  {
+   "lat": 50.799,
+   "lon": 4.335,
+   "name": "Brussels",
+   "show": false
+  },
+  {
+   "lat": 37.504,
+   "lon": -120.087,
+   "name": "California",
+   "show": false
+  },
+  {
+   "lat": 34.63,
+   "lon": -120.035,
+   "name": "California",
+   "show": false
+  },
+  {
+   "lat": 37.774,
+   "lon": 14.945,
+   "name": "Catania",
+   "show": false
+  },
+  {
+   "lat": 38.942,
+   "lon": 16.689,
+   "name": "Catanzaro",
+   "show": false
+  },
+  {
+   "lat": 55.65,
+   "lon": 12.498,
+   "name": "Copenhagen",
+   "show": false
+  },
+  {
+   "lat": 25.198,
+   "lon": 55.248,
+   "name": "Dubai",
+   "show": false
+  },
+  {
+   "lat": 42.625,
+   "lon": 18.13,
+   "name": "Dubrovacko-Neretvanska",
+   "show": false
+  },
+  {
+   "lat": 43.613,
+   "lon": 10.856,
+   "name": "Florence",
+   "show": false
+  },
+  {
+   "lat": 50.081,
+   "lon": 8.609,
+   "name": "Frankfurt am Main",
+   "show": false
+  },
+  {
+   "lat": 44.242,
+   "lon": 8.464,
+   "name": "Genoa",
+   "show": false
+  },
+  {
+   "lat": 53.584,
+   "lon": 10.063,
+   "name": "Hamburg",
+   "show": false
+  },
+  {
+   "lat": 39.66,
+   "lon": 19.895,
+   "name": "Ionian Islands",
+   "show": false
+  },
+  {
+   "lat": 35.259,
+   "lon": 25.138,
+   "name": "Irákleion",
+   "show": false
+  },
+  {
+   "lat": 36.067,
+   "lon": -115.188,
+   "name": "Las Vegas",
+   "show": false
+  },
+  {
+   "lat": 41.457,
+   "lon": 12.885,
+   "name": "Latium",
+   "show": false
+  },
+  {
+   "lat": 40.469,
+   "lon": -3.601,
+   "name": "Madrid",
+   "show": false
+  },
+  {
+   "lat": 37.864,
+   "lon": 12.46,
+   "name": "Marsala",
+   "show": false
+  },
+  {
+   "lat": 45.679,
+   "lon": 12.279,
+   "name": "Mestre",
+   "show": false
+  },
+  {
+   "lat": 45.589,
+   "lon": 8.665,
+   "name": "Milan",
+   "show": false
+  },
+  {
+   "lat": 40.738,
+   "lon": 13.931,
+   "name": "Naples",
+   "show": false
+  },
+  {
+   "lat": 36.786,
+   "lon": -114.016,
+   "name": "Nevada",
+   "show": false
+  },
+  {
+   "lat": 40.918,
+   "lon": 9.57,
+   "name": "Olbia",
+   "show": false
+  },
+  {
+   "lat": 59.872,
+   "lon": 10.649,
+   "name": "Oslo",
+   "show": false
+  },
+  {
+   "lat": 50.081,
+   "lon": 14.489,
+   "name": "Prague",
+   "show": false
+  },
+  {
+   "lat": 40.918,
+   "lon": -5.647,
+   "name": "Salamanca",
+   "show": false
+  },
+  {
+   "lat": 36.606,
+   "lon": -121.919,
+   "name": "Salinas",
+   "show": false
+  },
+  {
+   "lat": 32.743,
+   "lon": -117.108,
+   "name": "San Diego",
+   "show": false
+  },
+  {
+   "lat": 37.415,
+   "lon": -5.938,
+   "name": "Sevilla",
+   "show": false
+  },
+  {
+   "lat": 45.05,
+   "lon": 7.566,
+   "name": "Turin",
+   "show": false
+  },
+  {
+   "lat": 37.235,
+   "lon": -112.887,
+   "name": "Utah",
+   "show": false
+  },
+  {
+   "lat": 38.493,
+   "lon": -109.436,
+   "name": "Utah",
+   "show": false
+  },
+  {
+   "lat": 38.043,
+   "lon": -111.955,
+   "name": "Utah",
+   "show": false
+  },
+  {
+   "lat": 38.852,
+   "lon": -111.024,
+   "name": "Utah",
+   "show": false
+  },
+  {
+   "lat": 45.499,
+   "lon": 10.702,
+   "name": "Verona",
+   "show": false
+  },
+  {
+   "lat": 38.403,
+   "lon": 27.225,
+   "name": "İzmir",
+   "show": false
+  }
+ ]
+}
