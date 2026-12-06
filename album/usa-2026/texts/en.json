@@ -14,34 +14,42 @@
    "intro": "We leave Las Vegas on Route 66, because of course we do, and by mid-afternoon we’re standing on the South Rim of the Grand Canyon. From the railing there’s nothing to give it scale; only the bands of rock make any sense of it. That’s where the trip’s first real jaw-drop happens."
   },
   "2": {
-   "title": "Antelope & Horseshoe Bend",
-   "intro": "Two sides of the same sandstone: deep underground in the slot of Upper Antelope Canyon, then perched high above the Colorado River at Horseshoe Bend, right up to the evening’s last thunderstorm. Cue the Indiana Jones theme."
+   "title": "Antelope Canyon",
+   "intro": "Deep underground in the slot of Upper Antelope Canyon, where light slips in from above and sets the sandstone glowing. Cue the Indiana Jones theme."
   },
   "3": {
+   "title": "Horseshoe Bend",
+   "intro": "The same sandstone, seen from above: perched high over the Colorado River at Horseshoe Bend, right up to the evening’s last thunderstorm."
+  },
+  "4": {
    "title": "Monument Valley",
    "intro": "US-163 crosses from Arizona into Utah and drops you straight into a western: cattle grazing, horses roaming free, and the great sandstone buttes still standing where everything around them has worn away. This is the sky Wile E. Coyote has been chasing the Road Runner under for 77 years."
   },
-  "4": {
+  "5": {
+   "title": "Forrest Gump Point",
+   "intro": "The spot on US-163 where Forrest finally stops running. I’d always wondered how people get this shot. Turns out you have to do some running yourself, darting between the shoulder and the center line to dodge traffic. I spent a couple of hours at it and loved every minute."
+  },
+  "6": {
    "title": "Blue Mountains",
    "intro": "A night in a dome outside Monticello under a sky thick with stars, then an early start, long lens at the ready for whoever lives in the juniper woods."
   },
-  "5": {
+  "7": {
    "title": "Arches",
    "intro": "Over two thousand documented stone arches in a single park, with the snow-capped La Sal Mountains on the horizon. And that evening, the drive west turns out to be something words can’t quite cover."
   },
-  "6": {
+  "8": {
    "title": "Bryce Canyon",
    "intro": "Up before dawn to watch the sun pour into the amphitheater, then a walk along the rim and a drive down the scenic road to the rock windows at the southern end."
   },
-  "7": {
+  "9": {
    "title": "Il ranch",
    "intro": "Two nights on a ranch east of Zion: pastures, old-time wagons and a herd of bison happy to let you get close when the light turns soft."
   },
-  "8": {
+  "10": {
    "title": "Zion",
    "intro": "Utah’s busiest national park, seen mostly through the eyes of its locals: chipmunks, bighorn sheep, deer in the brush. And the river that carved the whole thing."
   },
-  "9": {
+  "11": {
    "title": "Verso Las Vegas",
    "intro": "The last day is mostly road. Interstate 15 clips the northwest corner of Arizona, crosses into Nevada and runs right up to the most famous sign in Las Vegas."
   }
@@ -161,7 +169,7 @@
   ],
   "20260407-3W9A7333-HDR": [
    "Forrest Gump Point.",
-   "The spot on US-163 where Forrest finally stops running. I’d always wondered how people get this shot. Turns out you have to do some running yourself, darting between the shoulder and the center line to dodge traffic. I spent a couple of hours at it and loved every minute."
+   "Where Forrest finally stops running."
   ],
   "20260408-3W9A7399": [
    "Daybreak.",

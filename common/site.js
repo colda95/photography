@@ -4,14 +4,19 @@
   var nav = document.querySelector('.gnav'), cover = document.querySelector('.cover');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Barra: trasparente sopra la foto di copertina, in vetro scuro appena si scorre (uguale su tutto il sito)
-  function navState(){
-    var limit = cover ? cover.offsetHeight * 0.12 : 0;
-    var past = window.scrollY > limit;
-    nav.classList.toggle('solid', !cover || past);
-    nav.classList.toggle('on-cover', !!cover && !past && document.body.classList.contains('home'));
+
+  // Menu: il pulsante in alto a sinistra apre e chiude le voci (due linee <-> X). Si chiude anche con Esc,
+  // toccando una voce o toccando fuori dalla barra. Negli album, a menu aperto le voci coprono la fila dei capitoli.
+  var tog = nav.querySelector('.mtog');
+  function setMenu(on){
+    nav.classList.toggle('open', on);
+    tog.setAttribute('aria-expanded', on ? 'true' : 'false');
+    tog.setAttribute('aria-label', tog.getAttribute(on ? 'data-close' : 'data-open'));
   }
-  navState(); window.addEventListener('scroll', navState, {passive:true}); window.addEventListener('resize', navState);
+  tog.addEventListener('click', function(){ setMenu(!nav.classList.contains('open')); });
+  nav.querySelectorAll('.gmenu a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+  document.addEventListener('click', function(e){ if (!nav.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); tog.focus(); } });
 
   // Mappa del percorso (album): quando la mappa arriva al centro dello schermo (ed è caricata) la strada si disegna
   // dal primo all'ultimo punto del .gpx, a velocità costante; le tappe compaiono al passaggio della linea (style.css, --t).

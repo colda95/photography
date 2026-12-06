@@ -4,8 +4,10 @@
  "lang_nav": "Language",
  "nav": "Main menu",
  "menu": {
+  "home": "Home",
   "albums": "Albums",
-  "about": "About"
+  "about": "About",
+  "contact": "Contact"
  },
  "chapters_nav": "Chapters",
  "open_full": "View full screen",
@@ -17,7 +19,6 @@
  "col_lenses": "Lenses",
  "col_dev": "Editing",
  "col_map": "Map",
- "all_albums": "All albums",
  "rights": "All rights reserved.",
  "date_format": "{m} {d}, {y}",
  "months": [
@@ -35,10 +36,11 @@
   "December"
  ],
  "time_12h": false,
- "home_link": "Home",
  "info": "More",
  "info_label": "Shooting details",
  "prev_photo": "Previous photo",
  "next_photo": "Next photo",
- "viewer": "Full screen"
+ "viewer": "Full screen",
+ "menu_open": "Menu",
+ "menu_close": "Close menu"
 }

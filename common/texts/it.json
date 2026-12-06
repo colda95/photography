@@ -4,8 +4,10 @@
  "lang_nav": "Lingua",
  "nav": "Menu principale",
  "menu": {
+  "home": "Home",
   "albums": "Album",
-  "about": "Chi sono"
+  "about": "Chi sono",
+  "contact": "Contatti"
  },
  "chapters_nav": "Capitoli",
  "open_full": "Apri a schermo intero",
@@ -17,7 +19,6 @@
  "col_lenses": "Obiettivi",
  "col_dev": "Sviluppo",
  "col_map": "Mappa",
- "all_albums": "Torna alla home",
  "rights": "Tutti i diritti riservati.",
  "date_format": "{d} {m} {y}",
  "months": [
@@ -35,10 +36,11 @@
   "dicembre"
  ],
  "time_12h": false,
- "home_link": "Home",
  "info": "Altro",
  "info_label": "Dati di scatto",
  "prev_photo": "Foto precedente",
  "next_photo": "Foto successiva",
- "viewer": "Schermo intero"
+ "viewer": "Schermo intero",
+ "menu_open": "Menu",
+ "menu_close": "Chiudi il menu"
 }

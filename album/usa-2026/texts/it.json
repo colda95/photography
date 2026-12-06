@@ -14,34 +14,42 @@
    "intro": "Si parte da Las Vegas per la Route 66, immancabile, e nel pomeriggio si arriva sul bordo sud del Grand Canyon. Dal parapetto il canyon non ha misura: solo gli strati di roccia danno un ordine al paesaggio. Il primo stupore del viaggio arriva lì."
   },
   "2": {
-   "title": "Antelope Canyon e Horseshoe Bend",
-   "intro": "Due volti della stessa arenaria: sotto terra, nella fessura dell’Upper Antelope Canyon, e poi a picco sul fiume Colorado a Horseshoe Bend, fino all’ultimo temporale della sera. Ed è subito Indiana Jones."
+   "title": "Antelope Canyon",
+   "intro": "Sotto terra, nella fessura dell’Upper Antelope Canyon, dove la luce entra dall’alto e accende l’arenaria. Ed è subito Indiana Jones."
   },
   "3": {
+   "title": "Horseshoe Bend",
+   "intro": "La stessa arenaria, vista dall’alto: a picco sul fiume Colorado a Horseshoe Bend, fino all’ultimo temporale della sera."
+  },
+  "4": {
    "title": "Monument Valley",
    "intro": "La US-163 attraversa il confine tra Arizona e Utah e porta dentro il paesaggio dei film western: mandrie al pascolo, cavalli liberi e i grandi butte di arenaria rimasti in piedi dove tutto il resto è stato eroso. Il cielo è quello che da 77 anni fa da sfondo a Willy il Coyote e Beep Beep."
   },
-  "4": {
+  "5": {
+   "title": "Forrest Gump Point",
+   "intro": "Sulla US-163, il punto in cui Forrest smette di correre. Mi sono sempre chiesto come si facessero queste foto: si scopre che bisogna correre anche noi, avanti e indietro tra il bordo e il centro della strada, per schivare le macchine che passano. Ci ho passato qualche ora, divertendomi moltissimo."
+  },
+  "6": {
    "title": "Blue Mountains",
    "intro": "Una notte in una cupola vicino a Monticello, sotto un cielo pieno di stelle, e un risveglio presto, con il teleobiettivo pronto per chi abita il bosco di ginepri."
   },
-  "5": {
+  "7": {
    "title": "Arches",
    "intro": "Oltre duemila archi di pietra censiti in un solo parco, e all’orizzonte le cime ancora innevate delle La Sal Mountains. In serata, la strada verso ovest è una sorpresa inenarrabile."
   },
-  "6": {
+  "8": {
    "title": "Bryce Canyon",
    "intro": "Sveglia prima dell’alba per vedere il sole entrare nell’anfiteatro, poi a piedi lungo il bordo e in auto lungo la strada panoramica, fino alle finestre di roccia più a sud."
   },
-  "7": {
+  "9": {
    "title": "Il Ranch",
    "intro": "Due notti in un ranch a est di Zion, tra pascoli, carri d’epoca e una mandria di bisonti che si lascia avvicinare nelle ore di luce morbida."
   },
-  "8": {
+  "10": {
    "title": "Zion",
    "intro": "Il parco più visitato dello Utah, raccontato soprattutto dai suoi abitanti: scoiattoli striati, pecore bighorn, cervi nel sottobosco. E il fiume che ha scavato il canyon."
   },
-  "9": {
+  "11": {
    "title": "Verso Las Vegas",
    "intro": "L’ultimo giorno è quasi tutto strada. La Interstate 15 taglia l’angolo nord-ovest dell’Arizona, entra in Nevada e arriva fino all’insegna più famosa di Las Vegas."
   }
@@ -161,7 +169,7 @@
   ],
   "20260407-3W9A7333-HDR": [
    "Forrest Gump Point.",
-   "Sulla US-163, il punto in cui Forrest smette di correre. Mi sono sempre chiesto come si facessero queste foto: si scopre che bisogna correre anche noi, avanti e indietro tra il bordo e il centro della strada, per schivare le macchine che passano. Ci ho passato qualche ora, divertendomi moltissimo."
+   "Il punto in cui Forrest smette di correre."
   ],
   "20260408-3W9A7399": [
    "Alba.",

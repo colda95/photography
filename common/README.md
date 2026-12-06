@@ -75,6 +75,8 @@ Le regole che tengono l'impaginazione robusta stanno in `common/style.css`: tutt
 
 ## Mappa dei luoghi (home)
 
+I contatti hanno una pagina a sé (`contact/`, testi in `contact/texts/`), raggiungibile dal menu in alto a sinistra insieme a Home, Albums e About.
+
 La pagina About (`about/`, testi in `about/texts/`) mostra, sotto qualche riga su di me, una mappa del mondo con i posti in cui ho fotografato: coste sottili, un punto per zona e alcuni nomi (`common/code/world_map.py`). La build la disegna come immagine in più larghezze, `about/world-<larghezza>.png` (da pubblicare insieme al resto): il browser sceglie quella adatta allo schermo. È statica: quando compare, parte dal nero e un'onda invisibile che nasce da Roma (`ORIGIN`) la scopre, con coste, punti e nomi.
 - I luoghi vengono da `places/foto_geo.sqlite`, creato da `places/foto_geo.py` a partire dalla libreria Foto, più le coordinate GPS delle foto degli album. Per aggiornarli: `python3 places/foto_geo.py sync`, poi rigenera il sito.
 - La terra è una griglia di puntini grigi, uno ogni `DOT_KM` km (85); si accendono in bianco quelli entro `LIT_KM` km (80) da un luogo. Ogni luogo accende comunque il puntino più vicino, così restano visibili anche isole piccole e coste frastagliate (Creta, Kuwait…).
@@ -93,5 +95,14 @@ La pagina About (`about/`, testi in `about/texts/`) mostra, sotto qualche riga s
 
 ## Caratteri e anteprime di condivisione
 
-- **Caratteri**: IBM Plex Serif Light (serif: nome, titoli, frasi d'apertura) e Inter (sans: testi, didascalie, menu), entrambi in `common/fonts/` come file woff2 (Inter variabile, Plex Serif solo nel peso 300), con licenza SIL Open Font License. Non dipendono da Google Fonts o da altri servizi: si vedono uguali su Mac, iPhone, Windows e Android. Le regole `@font-face` sono in cima a `common/style.css`; la build aggiunge a ogni pagina il `preload` dei due file principali. Per cambiare carattere: sostituisci i file in `common/fonts/` e aggiorna `--sans` / `--serif` in `style.css`.
+- **Caratteri**: tutta la famiglia IBM Plex più Inter, in `common/fonts/` come file woff2: Plex Serif Regular per nome e titoli, Plex Serif Light per le frasi d'apertura, Plex Mono Light per i dettagli (menu, capitoli nella barra, date, dati di scatto, colophon), Inter (variabile) per didascalie e testi; tutti con licenza SIL Open Font License. Non dipendono da Google Fonts o da altri servizi: si vedono uguali su Mac, iPhone, Windows e Android. Le regole `@font-face` sono in cima a `common/style.css`; la build aggiunge a ogni pagina il `preload` dei due file principali. Per cambiare carattere: sostituisci i file in `common/fonts/` e aggiorna `--sans` / `--serif` in `style.css`.
 - **Anteprime di condivisione**: ogni album usa la propria foto (`album/<nome>/og.jpg`, generata dalla build); home e About usano `og_image` di `config.json` (testo alternativo in `og_alt`). WhatsApp, Facebook e LinkedIn tengono in memoria le anteprime per giorni: l'indirizzo dell'immagine contiene un'impronta (`?v=…`) che cambia quando cambia l'immagine. Per forzare l'aggiornamento: [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) e [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
+
+## Firma in copertina
+
+Nella home, al posto del nome c'è la firma (`home/firma.svg`, esportata da Affinity), che si scrive da sola quando compare la foto. In Affinity il file ha due livelli:
+
+- `penna`: i tratti ripassati a mano sopra la firma (contorno senza riempimento). Ogni curva è un tratto continuo, nella direzione in cui si scrive; l'ordine è quello del pannello Livelli, dal basso verso l'alto. Lo spessore del contorno è la larghezza della penna (se è 1 px si usa `SIG_PEN`).
+- La firma tagliata in pezzi (consigliato): col Coltello, dove si passa da un tratto all'altro e agli incroci. La build assegna da sola ogni pezzo al tratto di penna che lo attraversa, e lo fa comparire solo quando la penna ci passa: agli incroci non compare niente in anticipo e la penna può essere larga (almeno `SIG_PEN`). Un pezzo attraversato da più tratti compare a poco a poco, ogni volta che un tratto ci passa. L'ordine dei pezzi non conta (possono stare anche in un livello `inchiostro`): conta solo l'ordine dei tratti nel livello `penna`.
+
+La build usa i tratti come maschere che scorrono uno dopo l'altro, più veloci nei tratti distesi e più lente nelle curve strette (`speed`, `slow` e `lift` in `signature()` di `build_site.py`). Alla fine la firma intera compare in dissolvenza, per coprire eventuali bordini. Per cambiare qualcosa: modifica in Affinity, esporta selezionando i due livelli, sovrascrivi `home/firma.svg` e rilancia la build. Il nome resta nella pagina come testo nascosto; chi ha chiesto di ridurre le animazioni vede subito la firma completa.

@@ -83,7 +83,7 @@ class TripMap:
         y0, y1 = max(0, min(ys) - .1 * rh), min(1, max(ys) + .14 * rh)
         return x0, y0, x1, y1
 
-    def svg(self, H, cls, fs, ls, r, stroke, bounds, cw=.65):
+    def svg(self, H, cls, fs, ls, r, stroke, bounds, cw=.56):
         """Disegno completo (strada, punti, nomi). fs, ls, r, stroke in unità del disegno; bounds: dove possono stare i nomi."""
         Q, dots = self._project(H)
         q = _simplify(Q, .6)
@@ -111,8 +111,8 @@ class TripMap:
         bx0, by0, bx1, by1 = bounds
 
         def best_for(i):
-            name = self.stops[i]['name'].upper()
-            w, h = len(name) * fs * cw + len(name) * ls, fs * 1.1   # cw: larghezza media di una lettera maiuscola
+            name = self.stops[i]['name']
+            w, h = len(name) * fs * cw + len(name) * ls, fs * 1.1   # cw: larghezza media di una lettera (maiuscole e minuscole)
             (nx, ny), g0 = dots[i][0], rad[i] + fs * .55
             cands = []
             for g in (g0, g0 * 2.2):          # vicino al punto e, se serve, un po' più lontano
@@ -152,7 +152,7 @@ class TripMap:
             (nx, ny), t = dots[i]
             _, x, y, _ = placed[i]
             out.append(f'<g class="trip-stop" style="--t:{t:.3f}"><circle cx="{nx:.1f}" cy="{ny:.1f}" r="{rad[i]:.1f}"/>'
-                       f'<text x="{x:.1f}" y="{y + fs * .85:.1f}" font-size="{fs:.1f}" letter-spacing="{ls:.2f}">{escape(s["name"].upper())}</text></g>')
+                       f'<text x="{x:.1f}" y="{y + fs * .85:.1f}" font-size="{fs:.1f}" letter-spacing="{ls:.2f}">{escape(s["name"])}</text></g>')
         out.append('</svg>')
         return ''.join(out)
 
@@ -162,11 +162,11 @@ class TripMap:
         cx0, cy0, cx1, cy1 = self.crop(H)
         cw, ch = cx1 - cx0, cy1 - cy0
         # schermi larghi: foto intera larga quanto la finestra (a 1440 px un'unità del disegno vale 0.9 px)
-        wide = self.svg(H, 'trip-d', fs=16, ls=2.4, r=5, stroke=1.9, bounds=(0, 0, VW, H))
+        wide = self.svg(H, 'trip-d', fs=17, ls=.2, r=5, stroke=1.9, bounds=(0, 0, VW, H))
         # telefono (circa 390 px): si vede il ritaglio, ingrandito; nomi a ~10 px, linea a ~1.4 px
         s = (390 / cw) / VW                      # px per unità del disegno sul telefono
-        mob = self.svg(H, 'trip-m', fs=10 / s, ls=.8 / s, r=3.2 / s, stroke=1.4 / s,
-                       bounds=(cx0 * VW, cy0 * H, cx1 * VW, cy1 * H), cw=.6)
+        mob = self.svg(H, 'trip-m', fs=11 / s, ls=.1 / s, r=3.2 / s, stroke=1.4 / s,
+                       bounds=(cx0 * VW, cy0 * H, cx1 * VW, cy1 * H))
         style = (f'--ar:{W0}/{H0};--hv:{100 * H0 / W0:.3f}vw;--car:{cw * W0:.0f}/{ch * H0:.0f};--mw:{100 / cw:.3f}%;'
                  f'--ml:{-100 * cx0 / cw:.3f}%;--mt:{-100 * cy0 / cw * H0 / W0:.3f}%')
         return (f'<figure class="trip" style="{style}" aria-label="{escape(label)}"><div class="trip-in">'

@@ -18,7 +18,8 @@
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;
   src:url(fonts/inter-latin-ext.woff2) format("woff2-variations"),url(fonts/inter-latin-ext.woff2) format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-/* IBM Plex Serif esiste in file separati per ogni peso: serve solo il Light (300), l'unico usato dal sito.
+/* IBM Plex (Serif e Mono) esiste in file separati per ogni peso: servono solo quelli usati dal sito —
+   Serif Light (300) per le frasi d'apertura, Serif Regular (400) per nome e titoli, Mono Light (300) per i dettagli.
    ascent/descent-override: stesse misure verticali su Mac e Windows (il file ne dichiara di diverse per i due sistemi) */
 @font-face{font-family:"Plex Serif";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/plex-serif-latin-300.woff2) format("woff2");
   ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%;
@@ -28,7 +29,21 @@
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Inter fallback";src:local("Arial"),local("ArialMT"),local("Helvetica"),local("Roboto");
   size-adjust:107.3%;ascent-override:90.3%;descent-override:22.5%;line-gap-override:0%}
-@font-face{font-family:"Plex Serif fallback";font-weight:300;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Times"),local("Noto Serif");
+@font-face{font-family:"Plex Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-serif-latin-400.woff2) format("woff2");
+  ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-serif-latin-ext-400.woff2) format("woff2");
+  ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plex Mono";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/plex-mono-latin-300.woff2) format("woff2");
+  ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex Mono";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/plex-mono-latin-ext-300.woff2) format("woff2");
+  ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plex Mono fallback";src:local("Courier New"),local("CourierNewPSMT"),local("Courier"),local("Roboto Mono");
+  size-adjust:100%;ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%}
+@font-face{font-family:"Plex Serif fallback";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Times"),local("Noto Serif");
   size-adjust:114.2%;ascent-override:89.8%;descent-override:24.1%;line-gap-override:0%}
 
 :root{
@@ -39,7 +54,8 @@
   --surface:#0b0a09;
   /* testo: un solo carattere e una sola scala per tutto il sito */
   --sans:"Inter","Inter fallback",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --serif:"Plex Serif","Plex Serif fallback",Georgia,"Times New Roman",serif;   /* nome, titoli, frasi d'apertura */
+  --serif:"Plex Serif","Plex Serif fallback",Georgia,"Times New Roman",serif;
+  --mono:"Plex Mono","Plex Mono fallback",ui-monospace,Menlo,Consolas,monospace;   /* dettagli: menu, capitoli, date, dati di scatto, colophon */   /* nome, titoli, frasi d'apertura */
   --t-cover:clamp(44px,6.8vw,100px);      /* nome in home, titolo dell'album */
   --t-h2:clamp(40px,6vw,78px);          /* titoli di sezione e di capitolo */
   --t-h3:clamp(26px,3.2vw,40px);          /* colophon */
@@ -77,19 +93,33 @@ a:hover,a:focus-visible{background-size:100% 1px}
 /* ---------- Barra di navigazione (uguale su tutte le pagine) ---------- */
 .gnav{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(var(--nav-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);
   border-bottom:1px solid transparent;transition:background-color .6s var(--ease),border-color .6s var(--ease)}
-/* vetro scuro semitrasparente, uguale su tutte le pagine: quello che scorre sotto si intravede */
-.gnav.solid{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-bottom-color:rgba(236,231,223,.1)}
-.gnav-in{max-width:calc(var(--max) + 2*var(--gut));height:var(--nav-h);margin:0 auto;padding:0 var(--gut);display:flex;align-items:center;gap:28px;font-size:var(--t-meta);letter-spacing:.03em}
+/* senza fondo quando c'è solo il pulsante del menu (come sopra la copertina della home); il vetro scuro
+   semitrasparente compare solo quando servono i capitoli (.chs) o il menu è aperto (.open) */
+.gnav.chs,.gnav.open{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);border-bottom-color:rgba(236,231,223,.1)}
+/* a sinistra il pulsante del menu; accanto, nello stesso spazio, o le voci del menu (aperto) o la fila dei capitoli (album) */
+.gnav-in{max-width:calc(var(--max) + 2*var(--gut));height:var(--nav-h);margin:0 auto;padding:0 var(--gut);display:grid;grid-template-columns:auto minmax(0,1fr);
+  align-items:center;column-gap:clamp(14px,2vw,28px);font-size:var(--t-meta);letter-spacing:.03em}
 .gnav a{color:rgba(236,231,223,.78);background:none;padding:12px 0}
 .gnav a:hover,.gnav a:focus-visible,.gnav a[aria-current]{color:var(--ink)}
-.gnav .brand{font:500 15px/1 var(--sans);letter-spacing:-.01em;color:var(--ink);margin-right:auto;transition:opacity .6s var(--ease)}
-.gnav.on-cover .brand{opacity:0;pointer-events:none}         /* in home il nome è già al centro della foto */
-.gnav-links{display:flex;gap:28px}
+.gnav:not(.chs):not(.open){text-shadow:0 1px 12px rgba(0,0,0,.35)}
+/* pulsante: due linee che, aperto il menu, ruotano e diventano una X */
+.mtog{position:relative;width:44px;height:44px;margin-left:-11px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mtog span{position:absolute;left:11px;width:22px;height:1.5px;border-radius:1px;background:currentColor;box-shadow:0 0 10px rgba(0,0,0,.25);
+  transition:transform .5s var(--ease),top .5s var(--ease)}
+.mtog span:first-child{top:18px}.mtog span:last-child{top:25px}
+.gnav.open .mtog span:first-child{top:21.25px;transform:rotate(45deg)}
+.gnav.open .mtog span:last-child{top:21.25px;transform:rotate(-45deg)}
+.mtog:focus-visible{outline:1px solid var(--ink);outline-offset:-4px}
+/* voci del menu e capitoli stanno nella stessa cella: si vede l'una o l'altra */
+.gmenu,.gch{grid-area:1/2}
+.gmenu{display:flex;align-items:center;gap:clamp(20px,2.6vw,36px);min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;
+  opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity .4s var(--ease),transform .5s var(--ease),visibility 0s linear .5s}
+.gmenu::-webkit-scrollbar{display:none}
+.gnav.open .gmenu{opacity:1;visibility:visible;transform:none;transition:opacity .5s var(--ease),transform .6s var(--ease),visibility 0s}
+.gmenu .lang{margin-left:auto}
 .lang{display:flex;align-items:center;gap:2px;font-size:var(--t-meta);letter-spacing:.06em}
 .lang a{padding:12px 8px;min-width:40px;text-align:center}
 .lang span{color:var(--faint)}
-.gnav:not(.solid){text-shadow:0 1px 12px rgba(0,0,0,.35)}
-@media (max-width:640px){.gnav-links{gap:18px}}   /* sul telefono il menu resta: le voci sono poche e corte */
 
 /* ---------- Griglia ---------- */
 main{display:grid;grid-template-columns:var(--cols)}
@@ -99,7 +129,7 @@ main>*>*{grid-column:main}
 /* Titoli di sezione */
 .sec{padding-block:clamp(104px,14vw,184px) 0}
 .sec-head{display:grid;gap:12px;margin-bottom:clamp(36px,5vw,64px)}
-.sec-head h2,.sec-head h1{font:300 var(--t-h2)/1.02 var(--serif);letter-spacing:-.03em;margin:0}
+.sec-head h2,.sec-head h1{font:400 var(--t-h2)/1.02 var(--serif);letter-spacing:-.025em;margin:0}
 .sec-head p{margin:0;font:400 var(--t-intro)/1.5 var(--sans);letter-spacing:-.014em;color:var(--ink-2);text-wrap:pretty}
 
 /* ---------- Copertina a tutto schermo (home e album) ---------- */
@@ -109,7 +139,16 @@ main>*>*{grid-column:main}
 .cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.18) 28%,rgba(0,0,0,0) 46%,rgba(0,0,0,0) 66%,rgba(0,0,0,.45) 84%,#000 100%)}   /* in basso la foto sfuma nel nero della pagina */
 .cover-text{position:absolute;left:0;right:0;top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + clamp(24px,7vh,88px));z-index:2;text-align:center;padding:0 var(--gut)}
-.cover h1{font:300 var(--t-cover)/1 var(--serif);letter-spacing:-.03em;margin:0}
+.cover h1{font:400 var(--t-cover)/1 var(--serif);letter-spacing:-.025em;margin:0}
+/* firma al posto del nome (home): bianca, con un'ombra leggera per staccarla dalla foto */
+.sig{display:block;width:clamp(190px,28vw,480px);height:auto;margin:0 auto;fill:var(--ink);fill-rule:evenodd;overflow:visible;
+  filter:drop-shadow(0 1px 14px rgba(0,0,0,.35))}
+.sig-pen path{fill:none;stroke:#fff;stroke-linecap:butt;stroke-linejoin:round}   /* estremi netti: la penna non sconfina nei tratti vicini */
+.sig-pen path[stroke-linecap=round]{stroke-linecap:round}
+/* pezzi della firma (tagliati in Affinity): un bordino dello stesso colore li fa sovrapporre di un niente lungo i tagli,
+   così mentre si scrive non restano fili di sfondo tra un pezzo e l'altro */
+.sig>g[mask] path,.sig-full path{stroke:var(--ink);stroke-width:4;stroke-linejoin:round}   /* solo i pezzi, non le penne dentro le maschere */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* solo per lettori di schermo e motori di ricerca */
 .cue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:2;width:1px;height:56px;margin-left:-.5px;background:rgba(255,255,255,.25);overflow:hidden}
 .cue::after{content:"";position:absolute;left:0;top:0;width:1px;height:50%;background:#fff}
 
@@ -121,7 +160,7 @@ main>*>*{grid-column:main}
 
 /* Album: l'ultimo schermo della home, alto esattamente quanto lo schermo; oltre non si scorre.
    Elenco dei titoli su nero; al passaggio del puntatore dietro compare a tutto schermo la foto d'apertura dell'album
-   e gli altri titoli si attenuano (sul telefono le foto si alternano da sole). In basso, piccoli, contatti e copyright.
+   e gli altri titoli si attenuano (sul telefono le foto si alternano da sole). In basso, piccolo, il copyright.
    La foto riempie la sezione e scorre con lei (gli album si guardano con la pagina in fondo, dove la sezione
    coincide con lo schermo); i bordi alto e basso sono sfumati nel nero.
    site.js aggiunge .act alla sezione e .on alla foto e al titolo. */
@@ -139,17 +178,12 @@ main>*>*{grid-column:main}
 .stage>.stage-list{position:relative;z-index:4;align-self:center;padding-block:24px}
 .albums{list-style:none;margin:0;padding:0;display:grid;justify-items:start;gap:clamp(6px,1vw,14px)}
 .alb{display:inline-block;padding-block:.06em;background:none;color:var(--ink);
-  font:300 clamp(28px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.025em;transition:color var(--t-hover) var(--ease)}
+  font:400 clamp(28px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.02em;transition:color var(--t-hover) var(--ease)}
 .stage.act .alb{color:rgba(236,231,223,.32)}
 .stage.act .alb.on{color:var(--ink)}
-/* contatti e copyright: una riga sola, stessa misura, sulla stessa linea di base */
-.stage-foot{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 40px;
-  padding-top:18px;border-top:1px solid rgba(236,231,223,.14);font-size:var(--t-small);line-height:1.55;color:var(--muted)}
+/* in fondo: solo il copyright (i contatti hanno la loro pagina) */
+.stage-foot{position:relative;z-index:4;display:flex;padding-top:18px;font-size:var(--t-meta);line-height:1.55;color:var(--faint)}
 .stage-foot p{margin:0}
-.contact .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* solo per i lettori di schermo */
-.contact a{color:var(--ink);margin-right:20px;transition:color var(--t-hover) var(--ease)}
-.contact a:last-child{margin-right:0}
-.contact a:hover,.contact a:focus-visible{color:var(--accent)}
 .stage-copy{color:var(--faint)}
 @media (max-width:760px){
   .alb{font-size:clamp(28px,8vw,40px)}
@@ -163,7 +197,7 @@ main>*>*{grid-column:main}
 /* Capitoli */
 .ch{row-gap:clamp(32px,4.5vw,64px);padding-block:clamp(120px,15vw,200px) 0}
 .ch-head{display:grid;gap:16px;margin-bottom:clamp(8px,2vw,24px)}
-.ch-head h2{font:300 var(--t-h2)/1.02 var(--serif);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.ch-head h2{font:400 var(--t-h2)/1.02 var(--serif);letter-spacing:-.025em;margin:0;text-wrap:balance}
 .intro{margin:0;font:400 var(--t-intro)/1.5 var(--sans);letter-spacing:-.014em;color:var(--ink-2);text-wrap:pretty}
 
 /* Foto */
@@ -219,7 +253,7 @@ figcaption.open .info svg{transform:rotate(180deg)}
 .statement p,.lede{max-width:24em}
 .ch-head,.sec-head{max-width:min(100%,1100px)}
 .intro,.sec-head p{max-width:44em}
-.colophon>*{max-width:1100px}
+.colophon>h2,.colophon>.copy{max-width:1100px}
 .group.rows{gap:clamp(10px,1.1vw,18px)}
 .rows figcaption{font-size:var(--t-meta);gap:4px}
 .rows figcaption .meta{font-size:12px}
@@ -234,15 +268,15 @@ figcaption.open .info svg{transform:rotate(180deg)}
 }
 
 /* Colophon */
-.colophon{padding-block:clamp(136px,17vw,224px) clamp(72px,9vw,120px)}
-.colophon h2{font:300 var(--t-h2)/1.02 var(--serif);letter-spacing:-.03em;margin:0 0 32px}
-.colophon dl{margin:0;border-top:1px solid var(--rule)}
-.colophon dl>div{display:grid;grid-template-columns:10rem 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--rule);font-size:var(--t-small)}
-.colophon dt{color:var(--muted)}
-.colophon dd{margin:0;color:var(--ink-2)}
-.copy{margin:28px 0 0;font-size:var(--t-meta);color:var(--faint)}
-.backlink{font-size:var(--t-small);color:var(--ink)}
-@media (max-width:520px){.colophon dl>div{grid-template-columns:1fr;gap:2px}}
+/* Colophon: crediti in colonne, senza righe, come i titoli di coda; ogni voce ha un'etichetta piccola sopra */
+.colophon{padding-block:clamp(120px,15vw,200px) clamp(56px,7vw,96px)}
+.colophon h2{font:400 clamp(24px,2.2vw,30px)/1.2 var(--serif);letter-spacing:-.015em;margin:0 0 clamp(24px,3vw,36px)}
+.colophon dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px clamp(24px,4vw,56px)}
+.colophon dl>div{display:grid;gap:6px;align-content:start}
+.colophon dt{color:var(--faint);font-size:var(--t-meta);letter-spacing:.02em}
+.colophon dd{margin:0;color:var(--ink-2);font-size:var(--t-small);line-height:1.55}
+.copy{margin:clamp(40px,5vw,64px) 0 0;font-size:var(--t-meta);color:var(--faint)}
+.copy+.copy{margin-top:6px}
 
 /* ---------- Schermo intero ---------- */
 /* la foto occupa tutto lo spazio libero; sotto, didascalia e dati; frecce ai lati (solo con mouse o trackpad),
@@ -273,18 +307,16 @@ figcaption.open .info svg{transform:rotate(180deg)}
 .lb-rot{display:flex;align-items:center;gap:10px;font-size:var(--t-meta)!important}
 .lb-rot svg{flex:none;width:28px;height:28px}
 
-/* capitoli (pagine album): nella barra in alto, sulla stessa riga di "Home", tutti i titoli in fila; quello in cui
-   ci si trova è bianco, gli altri attenuati. Se non stanno nello spazio (telefono, album con molti capitoli) la fila
-   scorre di lato, il capitolo corrente si porta da solo al centro e i bordi sfumano (site.js aggiunge .over).
-   Compare solo mentre si scorrono i capitoli (site.js aggiunge .chs alla barra e .on al capitolo corrente). */
-.gnav-in:has(.gch) .brand{margin-right:0}
-.gch{flex:1 1 auto;min-width:0;margin-inline:clamp(12px,3vw,48px);display:flex;justify-content:center;opacity:0;visibility:hidden;
-  transition:opacity .5s var(--ease),visibility 0s linear .5s}
-.gnav.chs .gch{opacity:1;visibility:visible;transition:opacity .6s var(--ease),visibility 0s}
+/* capitoli (pagine album): nella barra in alto, accanto al pulsante del menu, tutti i titoli in fila; quello in cui
+   ci si trova è bianco, gli altri attenuati. Se non stanno nello spazio la fila scorre di lato, il capitolo corrente
+   si porta da solo al centro e i bordi sfumano (site.js aggiunge .over). Compare solo mentre si scorrono i capitoli
+   (site.js aggiunge .chs alla barra e .on al capitolo corrente); a menu aperto lascia il posto alle voci del menu. */
+.gch{min-width:0;display:flex;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility 0s linear .4s}
+.gnav.chs:not(.open) .gch{opacity:1;visibility:visible;transition:opacity .6s var(--ease) .1s,visibility 0s}
 .gch-in{position:relative;min-width:0;display:flex;align-items:center;gap:clamp(18px,2.2vw,32px);overflow-x:auto;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;white-space:nowrap;font-size:var(--t-meta);letter-spacing:.03em}
 .gch-in::-webkit-scrollbar{display:none}
-.gch.over .gch-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);padding-inline:20px}
+.gch.over .gch-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);padding-inline:24px}
 .gch a{flex:none;background:none;color:rgba(236,231,223,.42);transition:color var(--t-hover) var(--ease)}
 .gch a:hover,.gch a:focus-visible{color:rgba(236,231,223,.8)}
 .gch a.on{color:var(--accent)}
@@ -293,12 +325,12 @@ figcaption.open .info svg{transform:rotate(180deg)}
 .about-text{display:grid;gap:.9em;max-width:38em;font:400 var(--t-intro)/1.5 var(--sans);letter-spacing:-.012em;color:var(--ink-2);text-wrap:pretty}
 .about-text p{margin:0}
 .about-contact{padding-bottom:calc(clamp(56px,8vw,104px) + env(safe-area-inset-bottom,0px))}
-.places+.about-contact{padding-top:clamp(40px,6vw,88px)}
+.about-end{padding-top:0;padding-bottom:calc(clamp(40px,6vw,72px) + env(safe-area-inset-bottom,0px))}
 .about-contact .sec-head{margin-bottom:clamp(14px,2vw,24px)}
-.about-mail{display:flex;flex-wrap:wrap;gap:8px 32px;margin:clamp(14px,2vw,22px) 0 0;font:300 var(--t-h3)/1.2 var(--serif);letter-spacing:-.01em}
+.about-mail{display:flex;flex-wrap:wrap;gap:8px 32px;margin:.4em 0 0;font:400 var(--t-intro)/1.5 var(--sans);letter-spacing:-.012em}
 .about-mail a{color:var(--ink);transition:color var(--t-hover) var(--ease);word-break:break-word}
 .about-mail a:hover,.about-mail a:focus-visible{color:var(--accent)}
-.about-copy{margin:clamp(48px,7vw,88px) 0 0;padding-top:18px;border-top:1px solid rgba(236,231,223,.14);font-size:var(--t-meta);color:var(--faint)}
+.about-copy{margin:clamp(48px,7vw,88px) 0 0;font-size:var(--t-meta);color:var(--faint)}
 
 /* ---------- Mappa del percorso (trip_map.py) ----------
    Dopo la frase d'apertura: una foto a tutta larghezza con sopra la strada percorsa, le tappe e i loro nomi.
@@ -354,6 +386,11 @@ figcaption.open .info svg{transform:rotate(180deg)}
     @keyframes depth{to{transform:translate3d(0,30vh,0)}}
   }
 }
+/* ---------- Dettagli in IBM Plex Mono (macchina da scrivere) ----------
+   menu e capitoli nella barra, date e dati di scatto, "More", contatore e dati a schermo intero, etichette del
+   colophon, copyright. Le didascalie e i testi lunghi restano in Inter, i titoli e le frasi d'apertura in Plex Serif. */
+.gmenu,.gch-in,figcaption .meta,.lb-meta,.lb-count,.lb-x,.colophon dt,.copy,.about-copy,.stage-foot{font-family:var(--mono);font-weight:300;letter-spacing:0}
+
 @media (prefers-reduced-motion:no-preference){
   /* mappa del percorso: la strada la disegna site.js; ogni tappa compare quando la linea ci passa
      (--t, calcolato da trip_map.py, per la durata del disegno: 5 s, DRAW in site.js) */
@@ -368,6 +405,15 @@ figcaption.open .info svg{transform:rotate(180deg)}
   .js .cover:not(.ready) img,.js .cover:not(.ready) .cover-text{animation:fade 1s var(--ease) 6s forwards}   /* sicurezza se site.js non parte */
   .cover.ready img{animation:settle 3.2s var(--ease) both}
   .cover.ready h1{will-change:opacity,transform;animation:title 1.8s var(--ease) .5s both}
+  /* la firma si scrive: ogni tratto della penna scorre (stroke-dashoffset da --l a 0) dopo il precedente */
+  .js .sig-pen path{stroke-dasharray:var(--l) calc(var(--l) + 10);stroke-dashoffset:var(--l)}
+  .cover.ready .sig-pen path{animation:var(--k,pen) var(--t) linear calc(var(--d) + .5s) forwards}   /* fotogrammi per tratto: style dentro la firma (build_site.py) */
+  .js .cover:not(.ready) .sig-pen path{animation:pen .01s 6s forwards}   /* sicurezza se site.js non parte */
+  .js .sig-full{opacity:0}
+  .cover.ready .sig-full{animation:fade .5s ease calc(var(--end) + .7s) forwards}
+  .js .cover:not(.ready) .sig-full{animation:fade .01s 6s forwards}
+  .cover.ready h1:has(.sig){animation:none}   /* la firma non compare in dissolvenza: si scrive e basta */
+  @keyframes pen{to{stroke-dashoffset:0}}
   .cover.ready .cue{animation:fade var(--t-in) var(--ease) 1.6s both}
   .cue::after{animation:cue 2.4s var(--ease) 1.6s infinite}
   .gnav{animation:fade var(--t-in) var(--ease) .2s both}
