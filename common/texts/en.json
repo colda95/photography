@@ -38,7 +38,7 @@
  "home_link": "Home",
  "info": "More",
  "info_label": "Shooting details",
- "n_photos": "{n} photos",
- "next": "Next",
- "toc": "Chapters"
+ "prev_photo": "Previous photo",
+ "next_photo": "Next photo",
+ "viewer": "Full screen"
 }

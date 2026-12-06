@@ -88,20 +88,20 @@ def auto_layout(names, ratio):
             blocks.append(['group', [n]]); i += 1
     return blocks
 
-def rows_layout(names, ratio, target=3.4, most=3):
-    """Impaginazione compatta ("compact": true in structure.json): la prima foto del capitolo grande, poi righe
-    di 2-3 foto alla stessa altezza, ognuna larga in proporzione al suo formato (style.css: .group.rows).
+def rows_layout(names, ratio, target=3.4, most=3, first=2.4):
+    """Impaginazione compatta (di default; "compact": false in structure.json per quella classica):
+    righe di 2-3 foto alla stessa altezza, ognuna larga in proporzione al suo formato (style.css: .group.rows).
     Una riga si chiude quando le foto bastano a riempirla (somma dei formati >= target) o quando sono `most`.
+    La prima riga del capitolo ha foto più grandi (target `first`, al massimo 2). Un panorama può stare da solo.
     Tutte le foto restano visibili: la pagina si accorcia perché le foto stanno affiancate."""
-    if not names:
-        return []
-    blocks, row = [['wide', names[0]]], []
-    for n in names[1:]:
+    blocks, row = [], []
+    for n in names:
         row.append(n)
-        if sum(ratio(x) for x in row) >= target or len(row) == most:
+        t, m = (first, 2) if not blocks else (target, most)
+        if sum(ratio(x) for x in row) >= t or len(row) == m:
             blocks.append(['row', row]); row = []
     if row:
-        if len(row) == 1 and len(blocks) > 1 and blocks[-1][0] == 'row' and len(blocks[-1][1]) < most + 1:
+        if len(row) == 1 and blocks and len(blocks[-1][1]) < most + 1 and ratio(row[0]) < 2:
             blocks[-1][1].append(row[0])       # una foto rimasta sola si aggiunge alla riga prima
         else:
             blocks.append(['row', row])
@@ -178,7 +178,7 @@ class Album:
             if given and extra:
                 print(f'{self.slug}, capitolo {ch["num"]}: impaginate in automatico in fondo al capitolo: {", ".join(extra)}')
             ch['blocks'] = given + auto_layout(extra, lambda n: info(n)['w'] / info(n)['h'])
-            if self.info.get('compact'):     # stesse foto e stesso ordine, impaginate in righe compatte
+            if self.info.get('compact', True):     # righe compatte (di default; "compact": false in structure.json per l'impaginazione classica)
                 ch['blocks'] = rows_layout([n for b in ch['blocks'] for n in blocks_photos(b)], lambda n: info(n)['w'] / info(n)['h'])
         self.names = [n for ch in self.chapters for b in ch['blocks'] for n in blocks_photos(b)]
 
@@ -327,7 +327,7 @@ def page_head(lang, title, desc, page, up, ver, year, og=None):
 <body class="{'home' if page == HOME else 'about' if page == ABOUT else 'album'}">
 '''
 
-def gnav(lang, page, up):
+def gnav(lang, page, up, extra=''):
     """Barra di navigazione fissa: nome, sezioni della home, selettore di lingua."""
     T = UI[lang]; home = href(HOME, lang, up); h = '' if page == HOME else home
     # "about" è una pagina a sé; le altre voci sono sezioni della home
@@ -335,11 +335,19 @@ def gnav(lang, page, up):
     item = lambda a, t: (f'<a href="{href(ABOUT, lang, up)}"{cur}>{esc(t)}</a>' if a == ABOUT
                          else f'<a href="{h}#{a}">{esc(t)}</a>')
     links = ''.join(item(a, t) for a, t in T['menu'].items())
-    return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>'
+    return (f'<header class="gnav"><nav class="gnav-in" aria-label="{T["nav"]}"><a class="brand" href="{home}">{T["home_link"]}</a>{extra}'
             f'<div class="gnav-links">{links}</div>{lang_switch(lang, page, up)}</nav></header>\n')
 
-LIGHTBOX = ('<div class="lb" id="lb" hidden><img alt=""><p class="lb-cap"></p><p class="lb-meta"></p><p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
-            '<rect x="9" y="3" width="10" height="22" rx="2"/><path d="M13 21.5h2"/></svg>{rotate}</p><button type="button" class="lb-x" aria-label="{close}">{close}</button></div>\n'
+CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
+LIGHTBOX = ('<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="{viewer}">'
+            '<div class="lb-stage"><img class="lb-img" alt=""></div>'
+            '<div class="lb-info"><p class="lb-cap"></p><p class="lb-meta"></p></div>'
+            '<p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
+            '<rect x="9" y="3" width="10" height="22" rx="2"/><path d="M13 21.5h2"/></svg>{rotate}</p>'
+            '<button type="button" class="lb-prev" aria-label="{prev}">' + CHEV.replace('{d}', 'M15 5 8 12l7 7') + '</button>'
+            '<button type="button" class="lb-next" aria-label="{next}">' + CHEV.replace('{d}', 'M9 5l7 7-7 7') + '</button>'
+            '<span class="lb-count" aria-live="polite"></span>'
+            '<button type="button" class="lb-x" aria-label="{close}">{close}</button></div>\n'
             '<script src="{up}common/album.js?v={ver}"></script>\n')
 
 
@@ -371,7 +379,7 @@ def make_og(src, dest, focus=(0.5, 0.5)):
 WEB = {}   # originale -> [(larghezza, copia)], riempito da build()
 GPS_DECIMALS = 3                  # coordinate sotto le foto: 3 decimali, circa 100 m
 MOBILE = '(max-width: 760px)'     # sotto questa larghezza le foto vanno una sotto l'altra (style.css)
-MAIN_W = 'min(1200px, 100vw)'     # larghezza della colonna principale
+MAIN_W = 'min(1920px, 100vw)'     # larghezza massima della colonna principale (style.css: --max)
 
 def url(path):
     """Percorso sicuro per l'HTML: spazi e caratteri speciali nei nomi dei file vengono codificati (in srcset uno spazio romperebbe tutto)."""
@@ -450,45 +458,23 @@ def render_album(al, lang, meta, ver):
             return f'<div class="grid-offset{" rev" if rev else ""}">' + ''.join(fig(*f) for f in figs) + '</div>'
         raise ValueError(k)
 
-    compact = bool(al.info.get('compact'))
+    compact = al.info.get('compact', True)
     chapters_html = ''
-    for k, ch in enumerate(al.chapters):
+    for ch in al.chapters:
         c = A['chapters'][ch['num']]
-        # fine capitolo (album compatti): "Next" e il titolo del capitolo dopo, per sapere dove si è e cosa viene
-        nxt = ''
-        if compact and k + 1 < len(al.chapters):
-            ch2 = al.chapters[k + 1]
-            nxt = (f'\n  <a class="ch-next" href="#chapter-{arabic(ch2["num"])}"><span>{T["next"]}</span>'
-                   f'<b>{esc(A["chapters"][ch2["num"]]["title"])}</b><i aria-hidden="true">→</i></a>')
         chapters_html += f'''<section class="ch{" compact" if compact else ""}" id="chapter-{arabic(ch["num"])}">
   <header class="ch-head">
     <h2>{esc(c["title"])}</h2>
     <p class="intro">{esc(c["intro"])}</p>
   </header>
-  {"".join(block(b) for b in ch["blocks"])}{nxt}
+  {"".join(block(b) for b in ch["blocks"])}
 </section>
 '''
-    # indice all'inizio (album compatti): una copertina piccola per capitolo, con titolo e numero di foto
-    toc = ''
-    if compact and len(al.chapters) > 1:
-        cards = ''
-        for ch in al.chapters:
-            first = blocks_photos(ch['blocks'][0])[0]
-            cnt = sum(len(blocks_photos(b)) for b in ch['blocks'])
-            cards += (f'<li><a href="#chapter-{arabic(ch["num"])}"><img {pic(al.photo(first), up, f"{MOBILE} 50vw, 300px")} alt="" loading="lazy" decoding="async">'
-                      f'<span class="toc-n">{arabic(ch["num"])}</span><b>{esc(A["chapters"][ch["num"]]["title"])}</b>'
-                      f'<span class="toc-c">{T["n_photos"].format(n=cnt)}</span></a></li>')
-        toc = f'\n    <nav class="toc" aria-label="{T["toc"]}"><ol>{cards}</ol></nav>'
-    # indice dei capitoli: compare in basso mentre si scorrono i capitoli (common/site.js), toccandolo si apre l'elenco
+    # capitoli nella barra in alto, sulla stessa riga di "Home": tutti in fila, quello in cui ci si trova in bianco.
+    # Compaiono mentre si scorrono i capitoli (common/site.js); se non stanno nello spazio, la fila scorre di lato
     tot = len(al.chapters)
-    first = A['chapters'][al.chapters[0]['num']]['title'] if tot else ''
-    items = ''.join(f'<li style="--i:{k}"><a href="#chapter-{arabic(ch["num"])}"><span>{arabic(ch["num"])}</span>{esc(A["chapters"][ch["num"]]["title"])}</a></li>'
-                    for k, ch in enumerate(al.chapters))
-    chnav = (f'<nav class="chnav" aria-label="{T["chapters_nav"]}"><ol class="chnav-list" id="chnav-list">{items}</ol>'
-             f'<button class="chnav-btn" type="button" aria-expanded="false" aria-controls="chnav-list">'
-             f'<span class="chnav-n"><b>1</b> / {tot}</span><span class="chnav-t">{esc(first)}</span>'
-             f'<svg class="chnav-i" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>'
-             f'<svg class="chnav-ring" aria-hidden="true"><path/></svg></button></nav>\n') if tot > 1 else ''
+    items = ''.join(f'<a href="#chapter-{arabic(ch["num"])}">{esc(A["chapters"][ch["num"]]["title"])}</a>' for ch in al.chapters)
+    chbar = f'<div class="gch" role="navigation" aria-label="{T["chapters_nav"]}"><div class="gch-in">{items}</div></div>' if tot > 1 else ''
     shots = [meta[al.photo(x)] for x in al.names]
     hm = meta[al.photo(al.info['hero'])]
     # obiettivi: il nome scritto dalla fotocamera diventa quello di config.json (più nomi possono indicare lo stesso obiettivo)
@@ -506,7 +492,7 @@ def render_album(al, lang, meta, ver):
         map_html = '\n    ' + al.map.html(W0, H0, pic(mp, up, f'{MOBILE} {100 / (x1 - x0):.0f}vw, 100vw'), A.get('map_description', ''))
         map_row = f'\n      <div><dt>{T["col_map"]}</dt><dd>{A["map_credit"]}</dd></div>'
     og = (al.og, A['hero_alt'])
-    page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year, og) + gnav(lang, al.slug, up) + f'''<header class="cover">
+    page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year, og) + gnav(lang, al.slug, up, chbar) + f'''<header class="cover">
   <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(A["hero_alt"])}" fetchpriority="high"></picture>
   <div class="cover-text">
     <h1>{esc(A["title"])}</h1>
@@ -515,7 +501,7 @@ def render_album(al, lang, meta, ver):
 </header>
 <main>
   <section class="opening">
-    <p class="lede">{esc(A["lede"])}</p>{map_html}{toc}
+    <p class="lede">{esc(A["lede"])}</p>{map_html}
   </section>
 {chapters_html}
   <footer class="colophon">
@@ -530,7 +516,7 @@ def render_album(al, lang, meta, ver):
     <p class="copy"><a class="backlink more" href="{href(HOME, lang, up)}#albums">{T["all_albums"]}</a></p>
   </footer>
 </main>
-''' + chnav + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], up=up, ver=ver) + '</body>\n</html>\n'
+''' + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], prev=T['prev_photo'], next=T['next_photo'], viewer=T['viewer'], up=up, ver=ver) + '</body>\n</html>\n'
     write(f'{OUT}/{path}index.html', page)
 
 def places_section(lang, T, world, up, counts=None):

@@ -38,7 +38,7 @@
  "home_link": "Home",
  "info": "Altro",
  "info_label": "Dati di scatto",
- "n_photos": "{n} foto",
- "next": "Prossimo",
- "toc": "Capitoli"
+ "prev_photo": "Foto precedente",
+ "next_photo": "Foto successiva",
+ "viewer": "Schermo intero"
 }

@@ -94,54 +94,32 @@
     }, {passive:true});
   }
 
-  // Indice dei capitoli (album): compare mentre si scorrono i capitoli e dice in quale ci si trova
-  var chnav = document.querySelector('.chnav');
-  if (chnav) {
+  // Capitoli nella barra in alto (album): la fila compare mentre si scorrono i capitoli e il capitolo corrente è in bianco
+  var gch = document.querySelector('.gch');
+  if (gch) {
     var chs = [].slice.call(document.querySelectorAll('main .ch')), end = document.querySelector('.colophon');
-    var btn = chnav.querySelector('.chnav-btn'), num = chnav.querySelector('.chnav-n b'), tit = chnav.querySelector('.chnav-t');
-    var links = [].slice.call(chnav.querySelectorAll('.chnav-list a')), at = -1, queued = false;
-    var setOpen = function(on){ chnav.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    var row = gch.querySelector('.gch-in'), links = [].slice.call(gch.querySelectorAll('a')), at = -1, queued = false;
+    var center = function(smooth){
+      if (at < 0 || row.scrollWidth <= row.clientWidth) return;
+      var a = links[at]; row.scrollTo({left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: smooth && !still ? 'smooth' : 'auto'});
+    };
+    var fit = function(){ gch.classList.toggle('over', row.scrollWidth > row.clientWidth + 1); center(false); };
     var update = function(){
       queued = false;
       var h = window.innerHeight, i = -1;
       chs.forEach(function(c, k){ if (c.getBoundingClientRect().top <= h * 0.45) i = k; });
-      var visible = i >= 0 && (!end || end.getBoundingClientRect().top > h * 0.6);
-      chnav.classList.toggle('show', visible);
-      // avanzamento: da inizio del primo capitolo all'inizio del colophon
-      var y0 = chs[0].getBoundingClientRect().top, y1 = (end || chs[chs.length - 1]).getBoundingClientRect().top;
-      prog = Math.min(1, Math.max(0, (h * 0.45 - y0) / Math.max(1, y1 - y0)));
-      ring();
-      if (!visible) setOpen(false);
+      nav.classList.toggle('chs', i >= 0 && (!end || end.getBoundingClientRect().top > h * 0.6));
       if (i >= 0 && i !== at) {
-        var first = at < 0; at = i;
-        links.forEach(function(a, k){ if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-        if (first || !visible) { num.textContent = i + 1; tit.textContent = links[i].lastChild.textContent; return; }
-        // cambio di capitolo: la pillola si allarga o si stringe con calma e il nuovo titolo emerge da sfocato a nitido
-        var w0 = btn.offsetWidth;
-        num.textContent = i + 1; tit.textContent = links[i].lastChild.textContent;
-        btn.style.width = ''; var w1 = btn.offsetWidth;
-        btn.style.width = w0 + 'px'; void btn.offsetWidth; btn.style.width = w1 + 'px';
-        clearTimeout(wt); wt = setTimeout(function(){ btn.style.width = ''; }, 700);
-        tit.classList.remove('swap'); void tit.offsetWidth; tit.classList.add('swap');
+        at = i;
+        links.forEach(function(a, k){ a.classList.toggle('on', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+        center(true);
       }
     };
-    // contorno di avanzamento: una linea ocra percorre il bordo della pillola, partendo dall'alto al centro
-    var rp = chnav.querySelector('.chnav-ring path'), prog = 0, wt;
-    var ring = function(){
-      var w = btn.offsetWidth, hh = btn.offsetHeight, q = 0.6, R = hh / 2 - q;
-      if (!w || !hh) return;
-      rp.setAttribute('d', 'M' + w/2 + ' ' + q + 'H' + (w - hh/2) + 'A' + R + ' ' + R + ' 0 0 1 ' + (w - hh/2) + ' ' + (hh - q) +
-        'H' + hh/2 + 'A' + R + ' ' + R + ' 0 0 1 ' + hh/2 + ' ' + q + 'Z');
-      var L = 2 * (w - hh) + 2 * Math.PI * R;
-      rp.style.strokeDasharray = L; rp.style.strokeDashoffset = L * (1 - prog);
-    };
-    if (window.ResizeObserver) new ResizeObserver(ring).observe(btn);
     var later = function(){ if (!queued) { queued = true; requestAnimationFrame(update); } };
-    update(); window.addEventListener('scroll', later, {passive:true}); window.addEventListener('resize', later);
-    btn.addEventListener('click', function(){ setOpen(!chnav.classList.contains('open')); });
-    links.forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
-    document.addEventListener('click', function(e){ if (!chnav.contains(e.target)) setOpen(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && chnav.classList.contains('open')) { setOpen(false); btn.focus(); } });
+    fit(); update();
+    window.addEventListener('scroll', later, {passive:true});
+    window.addEventListener('resize', function(){ fit(); later(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
   // Mappa del mondo (home): l'onda che la scopre parte quando la mappa è quasi tutta sullo schermo

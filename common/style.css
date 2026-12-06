@@ -1,5 +1,5 @@
 /* Dario Coluzzi · Fotografie
-   Tema scuro: nero, testo avorio, un solo accento ocra tenue. Due caratteri inclusi nel sito (common/fonts/), uguali su Mac, iPhone, Windows e Android:
+   Tema scuro: nero, testo avorio, accento bianco (niente colori: lascia parlare le foto). Due caratteri inclusi nel sito (common/fonts/), uguali su Mac, iPhone, Windows e Android:
    IBM Plex Serif Light (serif) per nome, titoli e frasi d'apertura; Inter (sans) per testi, didascalie, menu e dati.
    Tutte le pagine usano gli stessi elementi: scala dei testi, copertina a tutto schermo, animazioni.
    Le animazioni (comparsa allo scorrimento, barra che si scurisce) le attiva common/site.js;
@@ -35,7 +35,7 @@
   color-scheme:dark;
   /* colori */
   --bg:#000; --ink:#ece7df; --ink-2:#c9c2b7; --muted:#9a9388; --faint:#7d776e; --rule:#2a2723;
-  --accent:#c6a473;            /* ocra tenue: titoli e link al passaggio, luoghi sulla mappa del mondo */
+  --accent:#fff;               /* bianco pieno, appena più luminoso del testo avorio: link al passaggio, indice dei capitoli */
   --surface:#0b0a09;
   /* testo: un solo carattere e una sola scala per tutto il sito */
   --sans:"Inter","Inter fallback",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -53,8 +53,8 @@
   --t-photo:1.4s;                         /* comparsa delle foto */
   --t-open:1s;                            /* apertura di una foto a schermo intero */
   /* spazi */
-  --gut:clamp(20px,4vw,56px);
-  --max:1200px;
+  --gut:clamp(16px,2.6vw,44px);   /* margini sottili: le foto usano quasi tutta la larghezza dello schermo */
+  --max:1920px;
   --cols:[full-start] minmax(var(--gut),1fr) [main-start] minmax(0,var(--max)) [main-end] minmax(var(--gut),1fr) [full-end];
   --nav-h:56px;
   --radius:0;
@@ -214,37 +214,24 @@ figcaption.open .info svg{transform:rotate(180deg)}
 }
 
 /* ---------- Album compatti ("compact": true in structure.json) ----------
-   Righe di 2-3 foto alla stessa altezza (larghe in proporzione al formato), didascalie più piccole;
-   in alto l'indice dei capitoli, a fine capitolo il rimando al successivo. */
-.group.rows{gap:clamp(12px,1.4vw,20px)}
+   Righe di 2-3 foto alla stessa altezza (larghe in proporzione al formato), didascalie più piccole. */
+/* tutto il sito usa quasi tutta la larghezza dello schermo (--max, --gut); i testi restano a una larghezza comoda da leggere */
+.statement p,.lede{max-width:24em}
+.ch-head,.sec-head{max-width:min(100%,1100px)}
+.intro,.sec-head p{max-width:44em}
+.colophon>*{max-width:1100px}
+.group.rows{gap:clamp(10px,1.1vw,18px)}
 .rows figcaption{font-size:var(--t-meta);gap:4px}
 .rows figcaption .meta{font-size:12px}
 .ch.compact{row-gap:clamp(28px,3vw,44px)}
 @media (max-width:760px){
-  /* sul telefono: due foto per riga (tre se verticali); sotto ogni foto solo il titolo e "More",
-     la didascalia completa si legge a schermo intero */
-  .group.rows{flex-direction:row;flex-wrap:wrap;gap:24px 10px}
+  /* sul telefono: due foto per riga (tre se verticali), con la didascalia intera sotto ogni foto;
+     data e dati di scatto si leggono a schermo intero */
+  .group.rows{flex-direction:row;flex-wrap:wrap;gap:28px 10px}
   .group.rows>.fig{flex:var(--r) 1 calc(var(--r) * 108px);width:auto;gap:8px}
-  .rows .cap-t{display:none}
-  .rows figcaption{font-size:13px;line-height:1.35}
-  .rows figcaption .meta{display:none}      /* data e dati di scatto: a schermo intero */
+  .rows figcaption{font-size:13px;line-height:1.4}
+  .rows figcaption .meta{display:none}
 }
-.toc{margin-top:clamp(56px,8vw,104px)}
-.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,220px),1fr));gap:clamp(16px,2vw,28px)}
-.toc a{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px;background:none;color:var(--ink)}
-.toc img{grid-column:1/-1;width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:10px;background:var(--surface);
-  transition:opacity var(--t-hover) var(--ease)}
-.toc-n{color:var(--accent);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
-.toc b{font:300 clamp(20px,1.8vw,24px)/1.2 var(--serif);letter-spacing:-.015em}
-.toc-c{grid-column:2;color:var(--faint);font-size:var(--t-meta)}
-@media (hover:hover){.toc a:hover img{opacity:.75}.toc a:hover b{color:var(--accent)}}
-.toc b{transition:color var(--t-hover) var(--ease)}
-.ch-next{display:flex;align-items:baseline;gap:14px;margin-top:clamp(24px,4vw,48px);padding-top:20px;border-top:1px solid var(--rule);background:none;color:var(--ink)}
-.ch-next span{color:var(--faint);font-size:var(--t-meta);letter-spacing:.06em;text-transform:uppercase}
-.ch-next b{font:300 clamp(24px,2.4vw,32px)/1.2 var(--serif);letter-spacing:-.02em;transition:color var(--t-hover) var(--ease)}
-.ch-next i{font-style:normal;color:var(--muted);transition:transform var(--t-hover) var(--ease),color var(--t-hover) var(--ease)}
-.ch-next:hover b,.ch-next:focus-visible b{color:var(--accent)}
-.ch-next:hover i,.ch-next:focus-visible i{transform:translateX(6px);color:var(--accent)}
 
 /* Colophon */
 .colophon{padding-block:clamp(136px,17vw,224px) clamp(72px,9vw,120px)}
@@ -258,45 +245,49 @@ figcaption.open .info svg{transform:rotate(180deg)}
 @media (max-width:520px){.colophon dl>div{grid-template-columns:1fr;gap:2px}}
 
 /* ---------- Schermo intero ---------- */
-.lb{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);cursor:zoom-out}
-.lb img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;max-width:100%;max-height:calc(100% - 3rem);width:auto;height:auto;object-fit:contain}
-.lb p{margin:0;color:var(--ink-2);font-size:var(--t-small);text-align:center;max-width:70ch}
-.lb .lb-meta{margin-top:-10px;color:var(--faint);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
+/* la foto occupa tutto lo spazio libero; sotto, didascalia e dati; frecce ai lati (solo con mouse o trackpad),
+   in alto il contatore "12 / 58" e "Close". album.js gestisce cambio foto, scorrimento e trascinamento. */
+.lb{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:calc(env(safe-area-inset-top,0px) + 56px) var(--gut) calc(env(safe-area-inset-bottom,0px) + 22px);overscroll-behavior:contain}
+.lb-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.lb-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:pointer;
+  -webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+.lb-info{display:grid;gap:4px;justify-items:center;max-width:70ch;text-align:center}
+.lb p{margin:0;color:var(--ink-2);font-size:var(--t-small);line-height:1.5;text-align:center}
+.lb-cap strong{font-weight:600;color:var(--ink)}
+.lb .lb-meta{color:var(--faint);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
 .lb .lb-meta:empty{display:none}
+.lb-count{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:var(--gut);color:var(--muted);font-size:var(--t-meta);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .lb-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:var(--gut);background:none;border:0;color:var(--muted);font:400 var(--t-meta) var(--sans);letter-spacing:.04em;padding:14px 4px;cursor:pointer}
 .lb-x:hover,.lb-x:focus-visible{color:var(--ink)}
+.lb-prev,.lb-next{position:absolute;top:50%;width:56px;height:96px;margin-top:-48px;display:none;align-items:center;justify-content:center;
+  background:none;border:0;padding:0;color:rgba(236,231,223,.45);cursor:pointer;transition:color var(--t-hover) var(--ease),transform var(--t-hover) var(--ease)}
+.lb-prev{left:calc(var(--gut) * .25)}.lb-next{right:calc(var(--gut) * .25)}
+.lb-prev svg,.lb-next svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.lb-prev:hover,.lb-next:hover,.lb-prev:focus-visible,.lb-next:focus-visible{color:var(--ink)}
+.lb-prev:hover{transform:translateX(-3px)}.lb-next:hover{transform:translateX(3px)}
+@media (hover:hover) and (pointer:fine){
+  .lb-prev,.lb-next{display:flex}
+  .lb{padding-left:calc(var(--gut) + 56px);padding-right:calc(var(--gut) + 56px)}   /* le frecce non coprono la foto */
+}
 .lb-rot{display:flex;align-items:center;gap:10px;font-size:var(--t-meta)!important}
 .lb-rot svg{flex:none;width:28px;height:28px}
 
-/* indice dei capitoli (pagine album): una pillola in vetro scuro in basso al centro, che compare mentre si scorrono i capitoli.
-   Dice dove sei ("3 / 9 · titolo") e, con una linea sottile, quanta strada hai fatto; toccandola si apre dal basso l'elenco dei capitoli.
-   site.js aggiunge .show (visibile), .open (elenco aperto) e --p (avanzamento da 0 a 1) */
-.chnav{display:none}
-.js .chnav{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:25;
-  width:max-content;max-width:calc(100vw - 2 * var(--gut));transform:translate(-50%,20px) scale(.96);opacity:0;visibility:hidden;pointer-events:none}
-.js .chnav.show{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible;pointer-events:auto}
-.chnav-btn,.chnav-list{background:rgba(22,20,18,.72);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
-  border:1px solid rgba(236,231,223,.1);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.chnav-btn{position:relative;display:flex;align-items:center;gap:12px;max-width:100%;padding:11px 18px 11px 20px;cursor:pointer;
-  border-radius:999px;color:var(--ink);font:400 var(--t-small)/1.2 var(--sans);letter-spacing:-.01em}
-.chnav-ring{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;overflow:visible}
-.chnav-ring path{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-linecap:round;opacity:.85}
-.chnav-t.swap{animation:swap .7s var(--ease) both}
-.chnav-btn:hover,.chnav-btn:focus-visible,.chnav.open .chnav-btn{border-color:rgba(236,231,223,.24)}
-.chnav-n{flex:none;color:var(--muted);font-size:var(--t-meta);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.chnav-n b{font-weight:600;color:var(--accent)}
-.chnav-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
-.chnav-i{flex:none;width:12px;height:12px;fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.chnav.open .chnav-i{transform:rotate(180deg)}
-.chnav-list{position:absolute;left:50%;bottom:calc(100% + 12px);width:min(340px,calc(100vw - 2 * var(--gut)));max-height:min(62vh,540px);overflow-y:auto;overscroll-behavior:contain;
-  list-style:none;margin:0;padding:10px;border-radius:22px;
-  transform:translate(-50%,14px) scale(.94);transform-origin:50% 100%;opacity:0;visibility:hidden}
-.chnav.open .chnav-list{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible}
-.chnav-list a{display:flex;align-items:baseline;gap:14px;padding:11px 14px;border-radius:14px;color:var(--ink-2);background:none;font-size:var(--t-small)}
-.chnav-list a span{flex:none;width:1.2em;color:var(--faint);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
-.chnav-list a:hover,.chnav-list a:focus-visible{color:var(--ink);background:rgba(236,231,223,.06)}
-.chnav-list a[aria-current]{color:var(--ink);background:rgba(198,164,115,.12)}
-.chnav-list a[aria-current] span{color:var(--accent)}
+/* capitoli (pagine album): nella barra in alto, sulla stessa riga di "Home", tutti i titoli in fila; quello in cui
+   ci si trova è bianco, gli altri attenuati. Se non stanno nello spazio (telefono, album con molti capitoli) la fila
+   scorre di lato, il capitolo corrente si porta da solo al centro e i bordi sfumano (site.js aggiunge .over).
+   Compare solo mentre si scorrono i capitoli (site.js aggiunge .chs alla barra e .on al capitolo corrente). */
+.gnav-in:has(.gch) .brand{margin-right:0}
+.gch{flex:1 1 auto;min-width:0;margin-inline:clamp(12px,3vw,48px);display:flex;justify-content:center;opacity:0;visibility:hidden;
+  transition:opacity .5s var(--ease),visibility 0s linear .5s}
+.gnav.chs .gch{opacity:1;visibility:visible;transition:opacity .6s var(--ease),visibility 0s}
+.gch-in{position:relative;min-width:0;display:flex;align-items:center;gap:clamp(18px,2.2vw,32px);overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;white-space:nowrap;font-size:var(--t-meta);letter-spacing:.03em}
+.gch-in::-webkit-scrollbar{display:none}
+.gch.over .gch-in{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);padding-inline:20px}
+.gch a{flex:none;background:none;color:rgba(236,231,223,.42);transition:color var(--t-hover) var(--ease)}
+.gch a:hover,.gch a:focus-visible{color:rgba(236,231,223,.8)}
+.gch a.on{color:var(--accent)}
 
 /* ---------- Pagina About: titolo, poche righe, la mappa del mondo, i contatti ---------- */
 .about-text{display:grid;gap:.9em;max-width:38em;font:400 var(--t-intro)/1.5 var(--sans);letter-spacing:-.012em;color:var(--ink-2);text-wrap:pretty}
@@ -305,7 +296,7 @@ figcaption.open .info svg{transform:rotate(180deg)}
 .places+.about-contact{padding-top:clamp(40px,6vw,88px)}
 .about-contact .sec-head{margin-bottom:clamp(14px,2vw,24px)}
 .about-mail{display:flex;flex-wrap:wrap;gap:8px 32px;margin:clamp(14px,2vw,22px) 0 0;font:300 var(--t-h3)/1.2 var(--serif);letter-spacing:-.01em}
-.about-mail a{color:var(--ink);background:none;transition:color var(--t-hover) var(--ease);word-break:break-word}
+.about-mail a{color:var(--ink);transition:color var(--t-hover) var(--ease);word-break:break-word}
 .about-mail a:hover,.about-mail a:focus-visible{color:var(--accent)}
 .about-copy{margin:clamp(48px,7vw,88px) 0 0;padding-top:18px;border-top:1px solid rgba(236,231,223,.14);font-size:var(--t-meta);color:var(--faint)}
 
@@ -338,7 +329,7 @@ figcaption.open .info svg{transform:rotate(180deg)}
 /* ---------- Animazioni (identiche su tutte le pagine) ---------- */
 /* Profondità della copertina: solo con mouse o trackpad (sui telefoni lo scorrimento a dito la renderebbe a scatti).
    Dove il browser lo supporta la gestisce da solo, in modo fluido; altrimenti ci pensa site.js. */
-/* mappa del mondo (home): i posti in cui ho fotografato. La terra è fatta di puntini grigi; quelli dei luoghi sono ocra.
+/* mappa del mondo (home): i posti in cui ho fotografato. La terra è fatta di puntini grigi; quelli dei luoghi sono bianchi.
    Niente cornice: i bordi sfumano nel nero. Statica e uguale su computer e telefono: sempre larga quanto la pagina */
 .places{padding-block:clamp(8px,2vw,24px) 0}
 .places+.sec{padding-top:clamp(40px,6vw,88px)}   /* la mappa sfuma in alto e in basso: può stare vicina ai testi */
@@ -392,24 +383,12 @@ figcaption.open .info svg{transform:rotate(180deg)}
   .rv.quick,.rv.quick .ph img{transition-duration:.35s!important;transition-delay:0s!important}
   /* schermo intero */
   .lb:not([hidden]){animation:fade calc(var(--t-open) * .8) var(--ease) both}
-  .lb:not([hidden]) img{animation:zoom var(--t-open) var(--ease) .15s both}
-  .lb:not([hidden]) p,.lb:not([hidden]) .lb-meta{animation:fade var(--t-open) var(--ease) .45s both}
+  .lb:not([hidden]) .lb-stage{animation:zoom var(--t-open) var(--ease) .15s both}
+  .lb:not([hidden]) .lb-info,.lb:not([hidden]) .lb-count,.lb:not([hidden]) .lb-prev,.lb:not([hidden]) .lb-next{animation:fade var(--t-open) var(--ease) .45s both}
   .lb-rot svg{animation:rot 2.4s ease-in-out infinite}
-  /* indice dei capitoli: la pillola sale e si posa; l'elenco si apre dal pulsante e i titoli arrivano uno dopo l'altro */
-  .js .chnav{transition:opacity var(--t-hover) var(--ease),transform var(--t-hover) var(--ease),visibility 0s linear var(--t-hover)}
-  .js .chnav.show{transition:opacity var(--t-hover) var(--ease),transform var(--t-hover) var(--ease),visibility 0s}
-  .chnav-btn{transition:border-color var(--t-hover) var(--ease),width .6s var(--ease)}
-  .chnav-ring path{transition:stroke-dashoffset .6s var(--ease)}
-  .chnav-i{transition:transform .6s var(--ease)}
-  .chnav-list{transition:opacity .35s ease,transform .5s var(--ease),visibility 0s linear .5s}
-  .chnav.open .chnav-list{transition:opacity .45s ease,transform .7s var(--ease),visibility 0s}
-  .chnav-list li{opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}
-  .chnav.open .chnav-list li{opacity:1;transform:none;transition:opacity .6s ease calc(.08s + var(--i) * .045s),transform .7s var(--ease) calc(.08s + var(--i) * .045s)}
-  .chnav-list a{transition:color var(--t-hover) var(--ease),background-color .4s var(--ease)}
   @keyframes settle{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
   @keyframes rise{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  @keyframes swap{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
   @keyframes title{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
   @keyframes zoom{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
   @keyframes veil{from{transform:scale(.56)}to{transform:scale(28)}}
