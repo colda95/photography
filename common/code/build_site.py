@@ -1008,7 +1008,15 @@ def render_home(albums, lang, meta, ver):
         size = Image.open(os.path.join(ROOT, hero)).size
         cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a></li>
 ''')
-        bgs.append(f'''      <img {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">
+        # "preview_flip": true in structure.json specchia l'anteprima sugli schermi larghi (per liberare il lato dei titoli);
+        # "preview_focus": [x, y] (tra 0 e 1) è il punto da tenere al centro sul telefono, dove la foto è tagliata ai lati
+        flip = ' class="flip"' if al.info.get('preview_flip') else ''
+        focus = ''
+        if al.info.get('preview_focus'):
+            ar, r = size[0] / size[1], 390 / 844          # formato della foto e di un telefono in verticale
+            fx = al.info['preview_focus'][0]
+            focus = f' style="--fx:{100 * min(1, max(0, (fx * ar - r / 2) / (ar - r))):.0f}%"' if ar > r else ''
+        bgs.append(f'''      <img{flip}{focus} {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">
 ''')
     page = page_head(lang, f'{AUTHOR} · {T["home_title"]}', T['home_desc'].format(author=AUTHOR), HOME, up, ver, year) + gnav(lang, HOME, up) + f'''<main>
   <header class="cover">
