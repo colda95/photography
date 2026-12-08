@@ -1,0 +1,29 @@
+{
+ "title": "Casa mia",
+ "hero_alt": "The coastal lake at dusk, the mountains turning pink behind the trees",
+ "lede": "Home: the coast of southern Lazio, photographed over four years of afternoons. The Circeo promontory, the lakes behind the dunes, the sea at sunset and a village up in the hills.",
+ "meta_description": "The coast of southern Lazio over four years: the Circeo national park, its lakes and forest, the sea at sunset and the medieval village of Sermoneta.",
+ "footer_copy": [],
+ "chapters": {
+  "1": {
+   "title": "Circeo",
+   "intro": "A national park since 1934, and the place I keep coming back to: a limestone promontory rising from the sea, a forest that floods every spring, and coastal lakes where buffalo graze and flamingos spend the winter."
+  },
+  "2": {
+   "title": "La mia cattedrale di Rouen",
+   "intro": "Monet painted the façade of Rouen Cathedral more than thirty times, at every hour and in every season. Mine is this view: the same lake, the same line of trees and the same mountains, seen again and again from the shore as the light keeps changing."
+  },
+  "3": {
+   "title": "Il mare",
+   "intro": "Twenty kilometres of dunes and the same horizon, facing west. Every evening the sun drops into the sea, and on 12 August 2026 it went down already bitten by the moon."
+  },
+  "4": {
+   "title": "Sermoneta",
+   "intro": "A medieval village on the first slopes of the Lepini mountains, looking down on the plain and the sea. One summer evening among narrow lanes, flowers on the windowsills and cats who own the place."
+  }
+ },
+ "captions": {},
+ "notes": {
+  "20250426-3W9A4836": "In spring the hollows of the forest fill with water and a carpet of duckweed, and the oaks and ash end up standing in the pools. These pools are what make this forest rare."
+ }
+}

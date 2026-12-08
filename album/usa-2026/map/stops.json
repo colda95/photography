@@ -1,0 +1,55 @@
+{
+ "_note": "Tappe da segnare sulla mappa del percorso (nome, latitudine, longitudine), in ordine di viaggio. La strada è nel file .gpx della stessa cartella.",
+ "stops": [
+  {
+   "name": "Las Vegas",
+   "lat": 36.1699,
+   "lon": -115.1398
+  },
+  {
+   "name": "Grand Canyon",
+   "lat": 36.0577,
+   "lon": -112.1389
+  },
+  {
+   "name": "Antelope Canyon",
+   "lat": 36.8617,
+   "lon": -111.3743
+  },
+  {
+   "name": "Horseshoe Bend",
+   "lat": 36.8791,
+   "lon": -111.5104
+  },
+  {
+   "name": "Monument Valley",
+   "lat": 36.9386,
+   "lon": -110.0908
+  },
+  {
+   "name": "Blue Mountains",
+   "lat": 37.8606,
+   "lon": -109.3756
+  },
+  {
+   "name": "Arches",
+   "lat": 38.7013,
+   "lon": -109.5645
+  },
+  {
+   "name": "Bryce Canyon",
+   "lat": 37.5928,
+   "lon": -112.1869
+  },
+  {
+   "name": "Il Ranch",
+   "lat": 37.2463,
+   "lon": -112.8034
+  },
+  {
+   "name": "Zion",
+   "lat": 37.2722,
+   "lon": -112.9459
+  }
+ ]
+}

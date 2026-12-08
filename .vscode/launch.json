@@ -1,0 +1,13 @@
+{
+    // Anteprima del sito: prima avvia il server dal Terminale, nella cartella del sito:
+    //   python3 common/code/build_site.py && python3 -m http.server 8000
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "editor-browser",
+            "request": "launch",
+            "name": "Apri l'anteprima del sito",
+            "url": "http://localhost:8000/"
+        }
+    ]
+}
