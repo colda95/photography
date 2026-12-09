@@ -184,8 +184,8 @@ main>*>*{grid-column:main}
   font:400 clamp(28px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.02em;transition:color var(--t-hover) var(--ease)}
 .alb.on,.alb:focus-visible{color:var(--ink)}
 /* in fondo: solo il copyright (i contatti hanno la loro pagina) */
-/* senza mouse (telefono, tablet): sotto il titolo acceso si apre la riga di dettaglio dell'album (foto, anni,
-   "View album"), in mono come le date. Si apre facendo spazio con dolcezza; con il mouse non c'è */
+/* senza mouse (telefono, tablet): sotto il titolo acceso compare "View album", in mono come le date.
+   Si apre facendo spazio con dolcezza; con il mouse non c'è */
 .alb-info{display:none}
 @media not all and (hover:hover) and (pointer:fine){
   .alb-info{display:block;width:max-content;max-height:0;overflow:hidden;opacity:0;background:none;color:var(--muted);

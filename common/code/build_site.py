@@ -1015,12 +1015,8 @@ def render_home(albums, lang, meta, ver):
             ar, r = size[0] / size[1], 390 / 844          # formato della foto e di un telefono in verticale
             fx = al.info['preview_focus'][0]
             focus = f' style="--fx:{100 * min(1, max(0, (fx * ar - r / 2) / (ar - r))):.0f}%"' if ar > r else ''
-        # senza mouse (telefono, tablet), sotto il titolo acceso si apre la riga di dettaglio dell'album:
-        # quante foto, gli anni e il link per aprirlo
-        years = sorted({meta[al.photo(n)]['date'][:4] for n in al.names if meta[al.photo(n)]['date']})
-        span = (years[0] if years[0] == years[-1] else f'{years[0]}–{years[-1]}') if years else ''
-        facts = ' · '.join(x for x in (T['album_photos'].format(n=len(al.names)), span) if x)
-        cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a><a class="alb-info" href="{href(al.slug, lang, up)}" tabindex="-1">{facts} · <span>{T["album_open"]}</span></a></li>
+        # senza mouse (telefono, tablet), sotto il titolo acceso compare "View album", il link per aprirlo
+        cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a><a class="alb-info" href="{href(al.slug, lang, up)}" tabindex="-1"><span>{T["album_open"]}</span></a></li>
 ''')
         flip = f' class="{cls}"' if cls else ''
         bgs.append(f'''      <img{flip}{focus} {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">

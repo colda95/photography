@@ -2,6 +2,8 @@
 
 Album fotografici, pubblicati con GitHub Pages. Il sito è in inglese.
 
+La pubblicazione la fa `.github/workflows/pages.yml` a ogni push su `main`: carica le pagine già generate, senza ricostruirle (su GitHub: Settings > Pages > Source = GitHub Actions).
+
 - **Terra rossa** (Arizona, Utah e Nevada, 5–11 aprile 2026): `album/usa-2026/`
 - **Note sabaude** (Piemonte, 2024–2026): `album/piedmont/`
 - **Con il muso all’insù** (Aeritalia e Pratica di Mare, 2023–2026): `album/airshows/`

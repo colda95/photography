@@ -1,0 +1,33 @@
+# Pubblica il sito su GitHub Pages a ogni push su main.
+# Le pagine sono già generate in locale (common/code/build_site.py): qui si caricano così come sono, senza Jekyll.
+# Azioni nelle versioni che girano su Node.js 24 (niente più avviso "Node.js 20 is deprecated").
+# Perché funzioni: su GitHub, Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # per ripubblicare a mano da Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                  # una pubblicazione alla volta; quella nuova sostituisce quella in coda
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5

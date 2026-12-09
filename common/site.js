@@ -203,9 +203,8 @@
       });
       stage.querySelector('.albums').addEventListener('mouseleave', function(){ light(-1); });
     } else {
-      // senza mouse (telefono, tablet): il primo album è già acceso; toccando un titolo spento si accende (e cambia la
-      // foto), toccando quello acceso, o "View album" sotto di lui, si apre l'album
-      light(0);
+      // senza mouse (telefono, tablet): all'inizio nessun album è acceso; toccando un titolo spento si accende (e
+      // compare la sua foto), toccando quello acceso, o "View album" sotto di lui, si apre l'album
       albs.forEach(function(a, i){
         a.addEventListener('click', function(e){ if (cur !== i) { e.preventDefault(); light(i); } });
       });
