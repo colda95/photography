@@ -160,8 +160,8 @@ main>*>*{grid-column:main}
 
 /* Album: l'ultimo schermo della home, alto esattamente quanto lo schermo; oltre non si scorre.
    Elenco dei titoli su nero; al passaggio del puntatore dietro compare a tutto schermo la foto d'apertura dell'album
-   e gli altri titoli si attenuano (sul telefono i titoli scorrono sopra la foto ferma e si accende quello a metà
-   schermo). In basso, piccolo, il copyright.
+   e gli altri titoli si attenuano; sul telefono (e dove non c'è il puntatore) lo stesso succede toccando un titolo,
+   e un secondo tocco sul titolo acceso (o "View album" sotto di lui) apre l'album. In basso, piccolo, il copyright.
    La foto riempie la sezione e scorre con lei (gli album si guardano con la pagina in fondo, dove la sezione
    coincide con lo schermo); i bordi alto e basso sono sfumati nel nero.
    site.js aggiunge .act alla sezione e .on alla foto e al titolo. */
@@ -172,7 +172,7 @@ main>*>*{grid-column:main}
 .stage-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);
   transition:opacity 1.6s var(--ease),transform 3.2s var(--ease)}
 .stage-bg img.on{opacity:1;transform:none}
-@media (min-width:761px){.stage-bg img.flip{scale:-1 1}}   /* anteprima specchiata, solo su schermi larghi ("preview_flip") */
+@media (orientation:landscape){.stage-bg img.flip{scale:-1 1}}   /* anteprima specchiata, solo con lo schermo in orizzontale ("preview_flip") */
 /* velo scuro dal lato dei titoli e in basso: restano leggibili anche sulle foto chiare */
 .stage-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,rgba(0,0,0,.1)),
   linear-gradient(transparent 70%,rgba(0,0,0,.5));opacity:0;transition:opacity 1.6s var(--ease)}
@@ -184,20 +184,25 @@ main>*>*{grid-column:main}
   font:400 clamp(28px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.02em;transition:color var(--t-hover) var(--ease)}
 .alb.on,.alb:focus-visible{color:var(--ink)}
 /* in fondo: solo il copyright (i contatti hanno la loro pagina) */
+/* senza mouse (telefono, tablet): sotto il titolo acceso si apre la riga di dettaglio dell'album (foto, anni,
+   "View album"), in mono come le date. Si apre facendo spazio con dolcezza; con il mouse non c'è */
+.alb-info{display:none}
+@media not all and (hover:hover) and (pointer:fine){
+  .alb-info{display:block;width:max-content;max-height:0;overflow:hidden;opacity:0;background:none;color:var(--muted);
+    font:300 var(--t-meta)/1.5 var(--mono);letter-spacing:0;
+    transition:max-height .6s var(--ease),margin .6s var(--ease),opacity .4s var(--ease)}
+  .alb.on+.alb-info{max-height:2em;margin:4px 0 6px;opacity:1;transition:max-height .6s var(--ease),margin .6s var(--ease),opacity .6s var(--ease) .15s}
+  .alb-info span{color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+}
 .stage-foot{position:relative;z-index:4;display:flex;padding-top:18px;font-size:var(--t-meta);line-height:1.55;color:var(--faint)}
 .stage-foot p{margin:0}
 .stage-copy{color:var(--faint)}
+/* schermo in verticale: la foto è tagliata ai lati, si tiene al centro il punto scelto ("preview_focus") */
+@media (orientation:portrait){.stage-bg img{object-position:var(--fx,50%) 50%}}
+/* schermo stretto: titoli un po' più piccoli */
 @media (max-width:760px){
-  /* telefono: la foto resta ferma (sticky) per tutta la sezione e i titoli, distanziati (circa un decimo di schermo), le scorrono sopra;
-     site.js accende quello che passa a metà schermo */
-  .sec.stage,.places+.sec.stage{grid-template-rows:auto auto}
-  .stage>.stage-bg{position:sticky;inset:auto;top:0;grid-row:1/-1;align-self:start;height:100vh;height:100svh;
-    margin-top:calc(-1 * (var(--nav-h) + 24px))}   /* parte dal bordo della sezione, non dal suo margine interno */
-  .stage>.stage-list{grid-row:1;align-self:start;padding-block:0}
-  .stage-bg img{object-position:var(--fx,50%) 50%}   /* punto da tenere al centro ("preview_focus") */
   .alb{font-size:clamp(28px,8vw,40px)}
-  .albums{gap:10vh;gap:10svh;padding-block:4svh 42svh}
-  .stage-foot{grid-row:2}
+  .albums{gap:clamp(10px,2.4vh,20px)}
 }
 
 /* ---------- Album ---------- */

@@ -20,7 +20,7 @@
  "col_dev": "Editing",
  "col_map": "Map",
  "rights": "All rights reserved.",
- "date_format": "{m} {d}, {y}",
+ "date_format": "{y}-{mm}-{dd}",
  "months": [
   "January",
   "February",

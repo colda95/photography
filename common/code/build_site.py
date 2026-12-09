@@ -296,9 +296,10 @@ def process(path):
 
 
 def fmt_date(d, T):
-    """'2026:04:05' -> '5 aprile 2026' / 'April 5, 2026', secondo date_format e months nei testi comuni."""
+    """'2026:04:05' -> '2026-04-05' (o '5 aprile 2026', 'April 5, 2026'...), secondo date_format nei testi comuni:
+    {y} anno, {mm} e {dd} mese e giorno a due cifre, {m} nome del mese, {d} giorno senza zero."""
     y, mo, dd = d.split(':')
-    return T['date_format'].format(d=int(dd), m=T['months'][int(mo) - 1], y=y)
+    return T['date_format'].format(d=int(dd), dd=dd, mm=mo, m=T['months'][int(mo) - 1], y=y)
 
 def fmt_time(t, T):
     """'18:34' -> '18:34' oppure '6:34 pm' se la lingua usa le 12 ore (time_12h nei testi comuni)."""
@@ -1002,20 +1003,26 @@ def render_home(albums, lang, meta, ver):
     cards, bgs = [], []
     for k, al in enumerate(albums):
         A = al.texts(lang)
-        # elenco degli album: solo i titoli; al passaggio del puntatore (sul telefono: a turno) dietro compare
-        # a tutto schermo la foto d'anteprima dell'album ("preview" in structure.json, diversa dalla copertina dell'album)
+        # elenco dei titoli; quello acceso (puntatore sopra o, sul telefono, toccato) fa comparire dietro a tutto schermo
+        # la foto d'anteprima dell'album ("preview" in structure.json, diversa dalla copertina dell'album)
         hero = al.photo(al.info.get("preview", al.info["hero"]))
         size = Image.open(os.path.join(ROOT, hero)).size
-        cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a></li>
-''')
-        # "preview_flip": true in structure.json specchia l'anteprima sugli schermi larghi (per liberare il lato dei titoli);
-        # "preview_focus": [x, y] (tra 0 e 1) è il punto da tenere al centro sul telefono, dove la foto è tagliata ai lati
-        flip = ' class="flip"' if al.info.get('preview_flip') else ''
+        # "preview_flip": true in structure.json specchia l'anteprima con lo schermo in orizzontale (per liberare il lato dei titoli);
+        # "preview_focus": [x, y] (tra 0 e 1) è il punto da tenere al centro con lo schermo in verticale, dove la foto è tagliata ai lati
+        cls = 'flip' if al.info.get('preview_flip') else ''
         focus = ''
         if al.info.get('preview_focus'):
             ar, r = size[0] / size[1], 390 / 844          # formato della foto e di un telefono in verticale
             fx = al.info['preview_focus'][0]
             focus = f' style="--fx:{100 * min(1, max(0, (fx * ar - r / 2) / (ar - r))):.0f}%"' if ar > r else ''
+        # senza mouse (telefono, tablet), sotto il titolo acceso si apre la riga di dettaglio dell'album:
+        # quante foto, gli anni e il link per aprirlo
+        years = sorted({meta[al.photo(n)]['date'][:4] for n in al.names if meta[al.photo(n)]['date']})
+        span = (years[0] if years[0] == years[-1] else f'{years[0]}–{years[-1]}') if years else ''
+        facts = ' · '.join(x for x in (T['album_photos'].format(n=len(al.names)), span) if x)
+        cards.append(f'''      <li><a class="alb" data-k="{k}" href="{href(al.slug, lang, up)}">{esc(A["title"])}</a><a class="alb-info" href="{href(al.slug, lang, up)}" tabindex="-1">{facts} · <span>{T["album_open"]}</span></a></li>
+''')
+        flip = f' class="{cls}"' if cls else ''
         bgs.append(f'''      <img{flip}{focus} {pic(hero, up, cover_sizes(*size))} alt="" loading="lazy" decoding="async">
 ''')
     page = page_head(lang, f'{AUTHOR} · {T["home_title"]}', T['home_desc'].format(author=AUTHOR), HOME, up, ver, year) + gnav(lang, HOME, up) + f'''<main>

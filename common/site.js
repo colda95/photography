@@ -187,31 +187,28 @@
         else { im.loading = 'eager'; im.addEventListener('load', function(){ if (cur === i) im.classList.add('on'); }, {once: true}); }
       });
     };
-    // le foto si caricano quando la sezione si avvicina, così al passaggio compaiono subito
+    // le foto si caricano quando la sezione si avvicina, così compaiono subito
     var warm = function(){ bgs.forEach(function(im){ im.loading = 'eager'; }); };
     if ('IntersectionObserver' in window) {
       var near = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { warm(); near.disconnect(); } }, {rootMargin: '150% 0px'});
       near.observe(stage);
     } else warm();
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(max-width:760px)').matches) {
+    // come si sceglie dipende da come si indica (mouse o dito), non dalla larghezza della finestra
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      // mouse o trackpad: il titolo sotto il puntatore si accende
       albs.forEach(function(a, i){
         a.addEventListener('mouseenter', function(){ light(i); });
         a.addEventListener('focus', function(){ light(i); });
         a.addEventListener('blur', function(){ light(-1); });
       });
       stage.querySelector('.albums').addEventListener('mouseleave', function(){ light(-1); });
-    } else if ('IntersectionObserver' in window) {
-      // telefono (niente puntatore): i titoli scorrono sopra la foto, che resta ferma (style.css);
-      // si accende il titolo che passa a metà schermo, con la sua foto dietro. Toccando un titolo si apre l'album
-      var mid = new IntersectionObserver(function(es){
-        es.forEach(function(e){ if (e.isIntersecting) light(albs.indexOf(e.target)); });
-      }, {rootMargin: '-45% 0px -45% 0px'});
-      albs.forEach(function(a){ mid.observe(a); });
-      // usciti dalla sezione (o tornati sopra il primo titolo) si spegne tutto
-      new IntersectionObserver(function(es){ if (!es[0].isIntersecting) light(-1); }).observe(stage);
-      new IntersectionObserver(function(es){
-        var e = es[0]; if (!e.isIntersecting && e.boundingClientRect.top > innerHeight / 2) light(-1);
-      }, {rootMargin: '0px 0px -50% 0px'}).observe(albs[0]);
+    } else {
+      // senza mouse (telefono, tablet): il primo album è già acceso; toccando un titolo spento si accende (e cambia la
+      // foto), toccando quello acceso, o "View album" sotto di lui, si apre l'album
+      light(0);
+      albs.forEach(function(a, i){
+        a.addEventListener('click', function(e){ if (cur !== i) { e.preventDefault(); light(i); } });
+      });
     }
   }
 

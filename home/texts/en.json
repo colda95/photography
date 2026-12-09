@@ -3,5 +3,7 @@
  "home_desc": "Photographs by {author}: landscapes, wildlife, travel and aircraft.",
  "home_sub": "Photography, mostly. Landscapes, wildlife, the open road, and the light at either end of the day.",
  "home_alt": "A landscape in the American Southwest",
- "albums_h": "Albums"
+ "albums_h": "Albums",
+ "album_photos": "{n} photos",
+ "album_open": "View album"
 }

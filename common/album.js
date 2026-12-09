@@ -10,7 +10,7 @@
       rot=lb.querySelector('.lb-rot'), count=lb.querySelector('.lb-count'), closeBtn=lb.querySelector('.lb-x');
   var figs=[].slice.call(document.querySelectorAll('.fig')), cur=-1, last=null, busy=false;
   var still=window.matchMedia('(prefers-reduced-motion: reduce)');
-  var portraitPhone=window.matchMedia('(orientation: portrait) and (max-width: 760px)');
+  var portraitPhone=window.matchMedia('(orientation: portrait) and (hover: none)');   // telefono tenuto in verticale (non una finestra stretta sul computer)
 
   function full(i){ var s=figs[i].querySelector('.ph img'); return s.getAttribute('data-full')||s.currentSrc||s.src; }
   function hint(){ if(cur<0||lb.hidden)return; var i=figs[cur].querySelector('.ph img'); rot.hidden=!(portraitPhone.matches && (+i.getAttribute('width'))/(+i.getAttribute('height'))>=1.6); }

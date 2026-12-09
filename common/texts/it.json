@@ -20,7 +20,7 @@
  "col_dev": "Sviluppo",
  "col_map": "Mappa",
  "rights": "Tutti i diritti riservati.",
- "date_format": "{d} {m} {y}",
+ "date_format": "{y}-{mm}-{dd}",
  "months": [
   "gennaio",
   "febbraio",
