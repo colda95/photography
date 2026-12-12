@@ -1,8 +1,8 @@
 {
  "title": "Note sabaude",
- "hero_alt": "Larches turned orange along a mountain stream in Valle Argentera",
- "lede": "Notes from Piedmont, through the seasons: the hill above Turin, the gardens and woods of the Savoy kings, a valley of golden larches and the high plateau of the Gran Paradiso.",
- "meta_description": "Piedmont through the seasons: the Maddalena hill above Turin, Venaria Reale in blossom, the La Mandria park, the larches of Valle Argentera and the Nivolet plateau.",
+ "hero_alt": "Monviso at dusk above a line of bare trees, a lone tree in the foreground",
+ "lede": "Notes from my years in Piedmont: Turin, the Alps, the gardens and the woods, the hills and the valleys.",
+ "meta_description": "Piedmont through the seasons: the Maddalena hill above Turin, Venaria Reale in blossom, the La Mandria park, the larches of Valle Argentera, the Nivolet plateau and the wolves of the Maritime Alps.",
  "footer_copy": [],
  "chapters": {
   "1": {
@@ -15,7 +15,7 @@
   },
   "3": {
    "title": "La Mandria",
-   "intro": "Once the hunting estate of the Savoy kings, now a walled park on the edge of the city: meadows, old oaks and a river, with deer and herons for anyone willing to wait."
+   "intro": "Once the hunting estate of the Savoy kings, now a park on the edge of the city: meadows, old oaks and a river, with deer and herons for anyone willing to wait."
   },
   "4": {
    "title": "Valle Argentera",
@@ -27,9 +27,11 @@
   },
   "6": {
    "title": "Canis lupus, Vulpes vulpes",
-   "intro": "December at Uomini e Lupi, the wolf centre in Entracque, in the Maritime Alps, home to wolves that could not go back to the wild. The Romans said homo homini lupus, man is a wolf to man; watching them, the old proverb sounds unfair to the wolf. It eats what it needs, keeps to its pack and spends most of the day out of sight, waiting for us to get bored and leave."
+   "intro": "Early December in the Maritime Alps, where the wolf has come back after almost a century of absence. On the way there, the road treats us to one of the most spectacular sunsets we have ever seen."
   }
  },
  "captions": {},
- "notes": {}
+ "notes": {
+  "20261206-20261206-3W9A0885": "Homo homini lupus, man is a wolf to man: men and wolves have feared each other since the beginning of time. Here, inside the reserve, there is a fence between wolf and men; meet their eyes, though, and that old fear is still there, on both sides."
+ }
 }
