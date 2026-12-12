@@ -1,4 +1,4 @@
-/* Pagine album: vista a schermo intero e pulsante "More" sotto le foto.
+/* Pagine album: vista a schermo intero e foto con contenuto sensibile (sfocate con un avviso finché non si toccano).
 
    Schermo intero: si apre toccando una foto. Si passa alla foto dopo o prima con le frecce ai lati (computer),
    con i tasti ← →, toccando la foto (va avanti) o trascinandola di lato col dito (la foto segue il dito).
@@ -15,6 +15,11 @@
   function full(i){ var s=figs[i].querySelector('.ph img'); return s.getAttribute('data-full')||s.currentSrc||s.src; }
   function hint(){ if(cur<0||lb.hidden)return; var i=figs[cur].querySelector('.ph img'); rot.hidden=!(portraitPhone.matches && (+i.getAttribute('width'))/(+i.getAttribute('height'))>=1.6); }
   if(portraitPhone.addEventListener)portraitPhone.addEventListener('change',hint);
+  // foto con contenuto sensibile: sfocata con l'avviso finché non la si sceglie di vedere (vale per la pagina e lo schermo intero)
+  var lbVeil=lb.querySelector('.lb-veil');
+  function hidden(i){ return figs[i].classList.contains('sens') && !figs[i].classList.contains('shown'); }
+  function veil(){ lb.classList.toggle('sens', cur >= 0 && hidden(cur)); }
+  function reveal(i){ figs[i].classList.add('shown'); veil(); }
   function preload(i){ var p=new Image(); p.decoding='async'; p.src=full((i+figs.length)%figs.length); }
 
   // testi sotto la foto: didascalia (se c'è) e, sotto, data, ora, luogo e dati di scatto
@@ -38,7 +43,7 @@
     var dir=step>0?1:-1, w=stage.clientWidth*.18, x=from||0;
     anim(im,[{transform:'translateX('+x+'px)',opacity:1},{transform:'translateX('+(-dir*w)+'px)',opacity:0}],260).then(function(){
       cur=(cur+step+figs.length)%figs.length;
-      var s=figs[cur].querySelector('.ph img'); im.src=full(cur); im.alt=s.alt; texts(); hint();
+      var s=figs[cur].querySelector('.ph img'); im.src=full(cur); im.alt=s.alt; texts(); hint(); veil();
       return loaded(im);
     }).then(function(){
       return anim(im,[{transform:'translateX('+(dir*w)+'px)',opacity:0},{transform:'none',opacity:1}],520);
@@ -46,13 +51,15 @@
   }
   function open(i){
     cur=i; var s=figs[i].querySelector('.ph img');
-    im.src=full(i); im.alt=s.alt; texts();
+    im.src=full(i); im.alt=s.alt; texts(); veil();
     lb.hidden=false; hint(); document.body.style.overflow='hidden'; closeBtn.focus();
     preload(i+1); preload(i-1);
   }
   function close(){ lb.hidden=true; document.body.style.overflow=''; im.getAnimations&&im.getAnimations().forEach(function(a){a.cancel();}); busy=false; if(last)last.focus(); }
 
-  figs.forEach(function(f,i){ f.querySelector('.ph').addEventListener('click',function(){ last=this; open(i); }); });
+  // nella pagina, il primo tocco su una foto sensibile la mostra; i successivi la aprono a schermo intero
+  figs.forEach(function(f,i){ f.querySelector('.ph').addEventListener('click',function(){ if(hidden(i)){ reveal(i); return; } last=this; open(i); }); });
+  lbVeil.addEventListener('click',function(e){ e.stopPropagation(); reveal(cur); });
   lb.querySelector('.lb-prev').addEventListener('click',function(e){ e.stopPropagation(); go(-1); });
   lb.querySelector('.lb-next').addEventListener('click',function(e){ e.stopPropagation(); go(1); });
   closeBtn.addEventListener('click',function(e){ e.stopPropagation(); close(); });

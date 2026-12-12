@@ -109,9 +109,9 @@ def rows_layout(names, ratio, target=3.4, most=3, first=2.4):
             blocks.append(['row', row])
     return blocks
 
-def editorial_layout(names, ratio, pano=2.3, shift=2):
+def editorial_layout(names, ratio, pano=1.95, shift=2):
     """Impaginazione editoriale (di default; "gallery" in structure.json: "editorial", "compact" o "classic").
-    Regola: orizzontali due per riga, verticali tre per riga, panorami (formato >= `pano`) da soli.
+    Regola: orizzontali due per riga, verticali tre per riga, foto dal formato 2:1 in su (>= `pano`) da sole.
     Le foto seguono l'ordine di scatto, ma per completare una riga una foto può essere anticipata
     al massimo di `shift` posti. Se una riga resta incompleta: due verticali stanno insieme, una verticale sola
     accanto a una riga di tre diventa 2 + 2, una verticale sola accanto a una coppia di orizzontali si prende
@@ -168,6 +168,8 @@ class Album:
         # stile della galleria: "editorial" (di default), "compact" (righe fitte) o "classic" (il "layout" scritto a mano)
         self.gallery = st.get('gallery', 'classic' if st.get('compact') is False else 'editorial')
         self.notime = set(st.get('no_time', []))
+        # foto con contenuto sensibile ("sensitive" in structure.json): sfocate, si vedono solo dopo averlo accettato
+        self.sensitive = set(st.get('sensitive', []))
         self.notes = read_json(os.path.join(self.folder, 'texts'), f'{MAIN}.json').get('notes', {})
         self.gps = {k: (tuple(v) if v else None) for k, v in st.get('gps', {}).items()}
         pdir = os.path.join(self.folder, 'photos')
@@ -411,7 +413,8 @@ def gnav(lang, page, up, extra=''):
 
 CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
 LIGHTBOX = ('<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="{viewer}">'
-            '<div class="lb-stage"><img class="lb-img" alt=""></div>'
+            '<div class="lb-stage"><img class="lb-img" alt=""><button type="button" class="veil lb-veil"><span class="veil-t">{st}</span>'
+            '<span class="veil-d">{sd}</span><span class="veil-b">{sb}</span></button></div>'
             '<div class="lb-info"><p class="lb-cap"></p><p class="lb-meta"></p></div>'
             '<p class="lb-rot" hidden><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">'
             '<rect x="9" y="3" width="10" height="22" rx="2"/><path d="M13 21.5h2"/></svg>{rotate}</p>'
@@ -507,8 +510,13 @@ def render_album(al, lang, meta, ver):
         cap = ''.join(x for x in ((f'<strong>{esc(title if text else title.rstrip("."))}</strong>' if title else ''), (' ' if title and text else ''),
                                   (f'<span class="cap-t">{esc(text)}</span>' if text else '')))
         cap = f'<p class="cap">{cap}</p>' if cap else ''
+        veil = ''
+        if name in al.sensitive:            # foto sfocata con l'avviso; toccandola si vede (album.js)
+            cls += ' sens'
+            veil = (f'<span class="veil"><span class="veil-t">{T["sens_title"]}</span><span class="veil-d">{T["sens_text"]}</span>'
+                    f'<span class="veil-b">{T["sens_show"]}</span></span>')
         return (f'<figure class="fig {cls}" style="--r:{m["w"]/m["h"]:.4f}">\n'
-                f'  <button class="ph" type="button" aria-label="{T["open_full"]}: {esc(label)}">{img}</button>\n'
+                f'  <button class="ph" type="button" aria-label="{T["open_full"]}: {esc(label)}">{img}{veil}</button>\n'
                 # sotto la foto data, ora e coordinate; i dati di scatto (nascosti) si vedono solo a schermo intero:
                 # album.js copia tutto il blocco .meta nella vista a schermo intero
                 + f'  <figcaption><span class="no">{n[0]:02d}</span>{cap}<div class="meta">{date}{where}{cam}</div></figcaption>\n</figure>')
@@ -599,7 +607,7 @@ def render_album(al, lang, meta, ver):
     {"".join(f'<p class="copy">{esc(x)}</p>' for x in A['footer_copy'] or [f'© {year} {AUTHOR}. {T["rights"]}'])}
   </footer>
 </main>
-''' + LIGHTBOX.format(rotate=T['rotate'], close=T['close'], prev=T['prev_photo'], next=T['next_photo'], viewer=T['viewer'], up=up, ver=ver) + '</body>\n</html>\n'
+''' + LIGHTBOX.format(st=T['sens_title'], sd=T['sens_text'], sb=T['sens_show'], rotate=T['rotate'], close=T['close'], prev=T['prev_photo'], next=T['next_photo'], viewer=T['viewer'], up=up, ver=ver) + '</body>\n</html>\n'
     write(f'{OUT}/{path}index.html', page)
 
 def places_section(lang, T, world, up, counts=None):

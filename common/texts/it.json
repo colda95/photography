@@ -40,5 +40,8 @@
  "next_photo": "Foto successiva",
  "viewer": "Schermo intero",
  "menu_open": "Menu",
- "menu_close": "Chiudi il menu"
+ "menu_close": "Chiudi il menu",
+ "sens_title": "Contenuto sensibile",
+ "sens_text": "Questa foto potrebbe turbare qualcuno.",
+ "sens_show": "Mostra la foto"
 }

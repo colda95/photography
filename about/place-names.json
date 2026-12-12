@@ -110,6 +110,12 @@
    "show": true
   },
   {
+   "lat": 44.242,
+   "lon": 7.335,
+   "name": "",
+   "show": false
+  },
+  {
    "lat": 24.479,
    "lon": 54.632,
    "name": "Abu Dhabi",

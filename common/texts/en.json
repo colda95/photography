@@ -40,5 +40,8 @@
  "next_photo": "Next photo",
  "viewer": "Full screen",
  "menu_open": "Menu",
- "menu_close": "Close menu"
+ "menu_close": "Close menu",
+ "sens_title": "Sensitive content",
+ "sens_text": "This photo may be disturbing to some viewers.",
+ "sens_show": "Show photo"
 }

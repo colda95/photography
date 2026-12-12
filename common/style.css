@@ -293,6 +293,21 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2
 .note{width:100%;max-width:min(100%,1100px);padding-block:clamp(16px,3vw,48px)}
 .note p{margin:0;font:300 clamp(19px,1.8vw,26px)/1.55 var(--serif);letter-spacing:-.012em;color:var(--ink-2);text-wrap:pretty}
 
+/* foto con contenuto sensibile ("sensitive" in structure.json): sfocata e scurita, con sopra l'avviso; toccandola
+   (album.js aggiunge .shown) torna nitida. Lo stesso a schermo intero (.lb.sens) */
+.fig.sens .ph{position:relative}
+.fig.sens:not(.shown) .ph img,.lb.sens .lb-img{filter:blur(28px) brightness(.55);transform:scale(1.08)}
+.fig.sens .ph img,.lb-img{transition:filter .8s var(--ease),transform .8s var(--ease)}
+.veil{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;
+  line-height:1.4;color:var(--ink);transition:opacity .5s var(--ease)}
+.veil-t{font:400 clamp(20px,2.2vw,28px)/1.2 var(--serif);letter-spacing:-.015em}
+.veil-d{max-width:26em;font-size:var(--t-small);color:var(--ink-2)}
+.veil-b{margin-top:10px;font:300 var(--t-meta)/1.5 var(--mono);background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+.fig.sens.shown .veil{opacity:0;pointer-events:none}
+.lb-veil{all:unset;position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center;cursor:pointer}
+.lb.sens .lb-veil{display:grid}
+.lb-stage{position:relative}
+
 /* Colophon */
 /* Colophon: crediti in colonne, senza righe, come i titoli di coda; ogni voce ha un'etichetta piccola sopra */
 .colophon{padding-block:clamp(120px,15vw,200px) clamp(56px,7vw,96px)}
