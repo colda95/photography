@@ -59,7 +59,7 @@ def warn(msg):
 # ---------- album ----------
 def blocks_photos(b):
     """Le foto di un blocco, in ordine."""
-    if b[0] == 'note': return []
+    if b[0] in ('note', 'note-before'): return []
     if b[0] in ('full', 'wide', 'bleed'): return [b[1]]
     if b[0] in ('group', 'row'): return list(b[1])
     if b[0] == 'offset': return [b[1], b[2]]
@@ -170,7 +170,9 @@ class Album:
         self.notime = set(st.get('no_time', []))
         # foto con contenuto sensibile ("sensitive" in structure.json): sfocate, si vedono solo dopo averlo accettato
         self.sensitive = set(st.get('sensitive', []))
-        self.notes = read_json(os.path.join(self.folder, 'texts'), f'{MAIN}.json').get('notes', {})
+        main_texts = read_json(os.path.join(self.folder, 'texts'), f'{MAIN}.json')
+        self.notes = main_texts.get('notes', {})                  # testi sfusi dopo una foto
+        self.notes_before = main_texts.get('notes_before', {})    # testi sfusi prima di una foto
         self.gps = {k: (tuple(v) if v else None) for k, v in st.get('gps', {}).items()}
         pdir = os.path.join(self.folder, 'photos')
         self.where, self.chapters = {}, []
@@ -215,9 +217,18 @@ class Album:
         Un capitolo senza "layout" in structure.json viene impaginato da solo; se il layout c'è ma nella cartella
         ci sono foto in più, queste si aggiungono in fondo al capitolo (così una foto aggiunta compare sempre)."""
         info = lambda n: meta[self.photo(n)]
+        # "dates" in structure.json: data e ora corrette a mano, per le foto con i dati di scatto sbagliati
+        # (es. un'unione di più scatti esportata il giorno dopo): {"nome-foto": "2026-08-11 22:59"}
+        for n, v in self.info.get('dates', {}).items():
+            assert n in self.where, f'{self.slug}/structure.json, "dates": la foto {n} non è in nessuna cartella di capitolo'
+            d, t = v.split()
+            info(n)['date'], info(n)['time'] = d.replace('-', ':'), t
         when = lambda n: (info(n)['date'], info(n)['time'], n)
         for ch in self.chapters:
             photos = sorted(ch['photos'], key=when)
+            # "last" in structure.json: foto da mettere in fondo al loro capitolo, nell'ordine scritto (es. le lune dopo i lupi)
+            last = [n for n in self.info.get('last', []) if n in photos]
+            photos = [n for n in photos if n not in last] + last
             given = ch['blocks'] or []
             used = [n for b in given for n in blocks_photos(b)]
             wrong = [n for n in used if self.where.get(n) != ch['dir']]
@@ -228,12 +239,16 @@ class Album:
                 print(f'{self.slug}, capitolo {ch["num"]}: impaginate in automatico in fondo al capitolo: {", ".join(extra)}')
             ch['blocks'] = given + auto_layout(extra, lambda n: info(n)['w'] / info(n)['h'])
             names, ratio = [n for b in ch['blocks'] for n in blocks_photos(b)], lambda n: info(n)['w'] / info(n)['h']
-            # testi sfusi ("notes" nei testi dell'album): stanno tra le righe, dopo la foto indicata
+            # testi sfusi nei testi dell'album: stanno tra le righe, dopo ("notes") o prima ("notes_before") della foto indicata
             notes = [x for x in names if x in self.notes]
+            before = [x for x in names if x in self.notes_before]
             if self.gallery in ('editorial', 'compact'):
                 lay = editorial_layout if self.gallery == 'editorial' else rows_layout
                 ch['blocks'], seg = [], []
-                for x in names:              # la riga si chiude dopo la foto del testo, che non resta mai tra due foto
+                for x in names:              # la riga si chiude dove c'è un testo, che non resta mai tra due foto
+                    if x in before:
+                        if seg: ch['blocks'] += lay(seg, ratio)
+                        ch['blocks'].append(['note-before', x]); seg = []
                     seg.append(x)
                     if x in notes:
                         ch['blocks'] += lay(seg, ratio) + [['note', x]]; seg = []
@@ -242,6 +257,9 @@ class Album:
                 for x in notes:
                     k = next(i for i, b in enumerate(ch['blocks']) if x in blocks_photos(b))
                     ch['blocks'].insert(k + 1, ['note', x])
+                for x in before:
+                    k = next(i for i, b in enumerate(ch['blocks']) if x in blocks_photos(b))
+                    ch['blocks'].insert(k, ['note-before', x])
         self.names = [n for ch in self.chapters for b in ch['blocks'] for n in blocks_photos(b)]
 
     def texts(self, lang):
@@ -259,10 +277,11 @@ class Album:
                 print(f'ATTENZIONE: in {self.slug}/texts/{lang}.json mancano (uso {MAIN}):', ', '.join(missing))
             t = {**main, **t, 'chapters': {**main['chapters'], **t.get('chapters', {})},
                  'captions': {**main.get('captions', {}), **t.get('captions', {})},
-                 'notes': {**main.get('notes', {}), **t.get('notes', {})}}
-        t.setdefault('captions', {}); t.setdefault('notes', {})
+                 'notes': {**main.get('notes', {}), **t.get('notes', {})},
+                 'notes_before': {**main.get('notes_before', {}), **t.get('notes_before', {})}}
+        t.setdefault('captions', {}); t.setdefault('notes', {}); t.setdefault('notes_before', {})
         # titolo e didascalia sono facoltativi: una foto senza testi mostra solo data e "More"
-        for k in ('captions', 'notes'):
+        for k in ('captions', 'notes', 'notes_before'):
             unknown = [n for n in t[k] if n not in self.where]
             if unknown:
                 warn(f'{self.slug}/texts/{lang}.json, "{k}": foto che non esistono: {", ".join(unknown)}')
@@ -526,6 +545,9 @@ def render_album(al, lang, meta, ver):
         if k == 'note':          # testo sfuso tra le righe: racconta un momento del viaggio, non una foto
             t = A['notes'].get(b[1], '')
             return f'<div class="note"><p>{esc(t)}</p></div>' if t else ''
+        if k == 'note-before':   # lo stesso, ma prima della foto indicata
+            t = A['notes_before'].get(b[1], '')
+            return f'<div class="note" data-before><p>{esc(t)}</p></div>' if t else ''
         if k in ('full', 'wide'): return fig(b[1], 'wide')
         if k == 'bleed': return fig(b[1], 'bleed')
         if k == 'row':

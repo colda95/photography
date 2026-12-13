@@ -137,7 +137,7 @@ main>*>*{grid-column:main}
 .cover picture,.cover>img{position:absolute;inset:0;display:block}
 .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;user-select:none;-webkit-touch-callout:none}
 .cover::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.18) 28%,rgba(0,0,0,0) 46%,rgba(0,0,0,0) 66%,rgba(0,0,0,.45) 84%,#000 100%)}   /* in basso la foto sfuma nel nero della pagina */
+  background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.18) 28%,rgba(0,0,0,0) 46%,rgba(0,0,0,0) 85%,rgba(0,0,0,.5) 94%,#000 100%)}   /* solo nell'ultimo 15% la foto sfuma nel nero della pagina */
 .cover-text{position:absolute;left:0;right:0;top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + clamp(24px,7vh,88px));z-index:2;text-align:center;padding:0 var(--gut)}
 .cover h1{font:400 var(--t-cover)/1 var(--serif);letter-spacing:-.025em;margin:0}
 /* firma al posto del nome (home): bianca, con un'ombra leggera per staccarla dalla foto */
@@ -380,7 +380,8 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2
    la parte attorno al percorso (--car, --mw, --ml, --mt)
    e si usa il disegno con i nomi più grandi (.trip-m). */
 .opening>.trip{grid-column:full}
-/* mai più alta dello schermo: se serve si taglia il fondo della foto, mai il percorso (in alto) */
+/* mai più alta dello schermo: se serve si taglia il fondo della foto, mai il percorso (in alto). È l'unica eccezione
+   alla regola delle foto a tutto schermo, tagliate attorno al centro (trip_map.py: xMidYMin slice) */
 .trip{position:relative;margin:0;overflow:hidden;height:min(var(--hv),100vh);height:min(var(--hv),100svh)}
 /* bordi alto e basso della foto sfumati nel nero della pagina (sotto il disegno, che resta nitido) */
 .trip::before,.trip::after{content:"";position:absolute;left:0;right:0;height:16%;z-index:1;pointer-events:none}

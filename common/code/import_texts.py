@@ -34,10 +34,14 @@ for fig in re.findall(r'<figure class="fig.*?</figure>', s, re.S):
         j.setdefault('captions', {})[name] = [u(t.group(1)) if t else '', u(x.group(1)) if x else '']
     else:
         j.get('captions', {}).pop(name, None)
-# testi sfusi: ognuno sta dopo la foto che lo precede nella pagina
-last = None
-for fig, note in re.findall(r'(<figure class="fig.*?</figure>)|<div class="note"><p>(.*?)</p></div>', s, re.S):
-    if fig: last = re.search(r'/([^/"]+?)-\d+\.jpg"', fig).group(1)
+# testi sfusi: dopo la foto che li precede ("notes") o, se segnati data-before, prima della foto che li segue ("notes_before")
+last, pending = None, []
+for fig, before, note in re.findall(r'(<figure class="fig.*?</figure>)|<div class="note"( data-before)?><p>(.*?)</p></div>', s, re.S):
+    if fig:
+        last = re.search(r'/([^/"]+?)-\d+\.jpg"', fig).group(1)
+        for t in pending: j.setdefault('notes_before', {})[last] = t
+        pending = []
+    elif before: pending.append(u(note))
     elif last: j.setdefault('notes', {})[last] = u(note)
 for k, sec in re.findall(r'<section class="ch[^"]*" id="chapter-(\d+)">(.*?)</section>', s, re.S):
     ch = j['chapters'].setdefault(k, {})              # i capitoli hanno lo stesso numero della loro cartella
