@@ -108,3 +108,12 @@ Nella home, al posto del nome c'è la firma (`home/firma.svg`, esportata da Affi
 - La firma tagliata in pezzi (consigliato): col Coltello, dove si passa da un tratto all'altro e agli incroci. La build assegna da sola ogni pezzo al tratto di penna che lo attraversa, e lo fa comparire solo quando la penna ci passa: agli incroci non compare niente in anticipo e la penna può essere larga (almeno `SIG_PEN`). Un pezzo attraversato da più tratti compare a poco a poco, ogni volta che un tratto ci passa. L'ordine dei pezzi non conta (possono stare anche in un livello `inchiostro`): conta solo l'ordine dei tratti nel livello `penna`.
 
 La build usa i tratti come maschere che scorrono uno dopo l'altro, più veloci nei tratti distesi e più lente nelle curve strette (`speed`, `slow` e `lift` in `signature()` di `build_site.py`). Alla fine la firma intera compare in dissolvenza, per coprire eventuali bordini. Per cambiare qualcosa: modifica in Affinity, esporta selezionando i due livelli, sovrascrivi `home/firma.svg` e rilancia la build. Il nome resta nella pagina come testo nascosto; chi ha chiesto di ridurre le animazioni vede subito la firma completa.
+
+## Motori di ricerca e statistiche
+
+- Il build genera `sitemap.xml` (tutte le pagine), `robots.txt` e `404.html` (la pagina per gli indirizzi che non esistono), più i dati strutturati schema.org in ogni pagina (autore; negli album, galleria di foto). Il sito sta in una sottocartella di github.io: per farlo trovare meglio, aggiungilo su Google Search Console e segnala lì `https://colda95.github.io/photography/sitemap.xml`.
+- Statistiche di visita (facoltative, senza cookie né banner): crea un account gratuito su goatcounter.com, scegli un nome (es. `dariocoluzzi`) e scrivilo in `common/config.json` alla voce `"goatcounter"`. Vuoto = nessuna statistica.
+- Link diretti:
+  - a un capitolo: `…/album/<nome>/#<nome della cartella senza numero>` (es. `…/album/usa-2026/#grand-canyon`); per cambiarlo, rinomina la cartella (il numero davanti resta);
+  - a una foto: `…/album/<nome>/#p-<nome del file>` (es. `…/album/usa-2026/#p-20260405-3W9A6381`): si apre subito a schermo intero.
+- Nomi delle foto: `AAAAMMGG-3W9Annnn` (data e numero di scatto), senza suffissi come `-HDR`, `-Enhanced-NR` o `_1`: finiscono negli indirizzi. Conviene impostarlo così anche nel preset di esportazione di Lightroom (Rinomina: data + numero originale), altrimenti una nuova esportazione ricrea i nomi vecchi.

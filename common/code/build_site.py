@@ -11,7 +11,7 @@ Il codice non contiene testi né dati. Struttura (vedi common/README.md):
   common/                        stile, script, config.json, testi comuni (texts/<lingua>.json) e questo codice (code/)
 
 Uso, dalla cartella principale del repository:  python3 common/code/build_site.py"""
-import hashlib, html, json, math, os, re, sys
+import datetime, hashlib, html, json, math, os, re, sys
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
@@ -22,6 +22,11 @@ ROOT = os.path.dirname(COMMON)                 # cartella principale del reposit
 OUT = os.environ.get('OUT', ROOT)              # dove scrivere le pagine (di default: il repository)
 ALBUM_DIR = 'album'                            # cartella che contiene tutti gli album
 CHAPTER_DIR = re.compile(r'^(\d+)(?:[-_ ].*)?$')  # cartella di un capitolo: numero, poi un nome a piacere
+
+def chapter_id(ch):
+    """Indirizzo del capitolo nella pagina (…/album/x/#grand-canyon): il nome della cartella senza il numero."""
+    slug = re.sub(r'[^a-z0-9]+', '-', ch['dir'][len(CHAPTER_DIR.match(ch['dir']).group(1)):].lower()).strip('-')
+    return slug or f'chapter-{ch["num"]}'
 sys.path.insert(0, HERE)
 from trip_map import TripMap
 import images, world_map
@@ -278,10 +283,11 @@ class Album:
             t = {**main, **t, 'chapters': {**main['chapters'], **t.get('chapters', {})},
                  'captions': {**main.get('captions', {}), **t.get('captions', {})},
                  'notes': {**main.get('notes', {}), **t.get('notes', {})},
-                 'notes_before': {**main.get('notes_before', {}), **t.get('notes_before', {})}}
-        t.setdefault('captions', {}); t.setdefault('notes', {}); t.setdefault('notes_before', {})
+                 'notes_before': {**main.get('notes_before', {}), **t.get('notes_before', {})},
+                 'alts': {**main.get('alts', {}), **t.get('alts', {})}}
+        t.setdefault('captions', {}); t.setdefault('notes', {}); t.setdefault('notes_before', {}); t.setdefault('alts', {})
         # titolo e didascalia sono facoltativi: una foto senza testi mostra solo data e "More"
-        for k in ('captions', 'notes', 'notes_before'):
+        for k in ('captions', 'notes', 'notes_before', 'alts'):
             unknown = [n for n in t[k] if n not in self.where]
             if unknown:
                 warn(f'{self.slug}/texts/{lang}.json, "{k}": foto che non esistono: {", ".join(unknown)}')
@@ -383,6 +389,23 @@ def page_head(lang, title, desc, page, up, ver, year, og=None):
     if len(LANGS) > 1:
         alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{page_path(page, LANGS[1])}">\n'
     other = ''.join(f'<meta property="og:locale:alternate" content="{UI[l]["locale"]}">\n' for l in LANGS if l != lang)
+    # dati strutturati (schema.org) per i motori di ricerca: chi è l'autore e, negli album, che è una galleria di foto
+    me = {'@type': 'Person', 'name': AUTHOR, 'url': SITE_URL}
+    if page == HOME:
+        ld = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': f'{AUTHOR} · {T.get("home_title", "Photography")}',
+              'url': SITE_URL, 'inLanguage': T['html_lang'], 'author': me}
+    elif page in (ABOUT, CONTACT):
+        ld = {'@context': 'https://schema.org', '@type': 'ProfilePage' if page == ABOUT else 'ContactPage',
+              'url': f'{SITE_URL}{page_path(page, lang)}', 'mainEntity': me}
+    else:
+        ld = {'@context': 'https://schema.org', '@type': 'ImageGallery', 'name': title, 'description': desc,
+              'url': f'{SITE_URL}{page_path(page, lang)}', 'image': og_url, 'inLanguage': T['html_lang'],
+              'author': me, 'copyrightHolder': me, 'copyrightYear': year}
+    ld = json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')
+    # statistiche di visita, facoltative: con "goatcounter" in config.json (il nome scelto su goatcounter.com)
+    gc = CONFIG.get('goatcounter')
+    stats = (f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
+             if gc else '')
     return f'''<!doctype html>
 <html lang="{T["html_lang"]}">
 <head>
@@ -411,7 +434,8 @@ def page_head(lang, title, desc, page, up, ver, year, og=None):
 <meta name="twitter:image:alt" content="{esc(og_alt)}">
 {"".join(f'<link rel="preload" href="{up}common/fonts/{f}" as="font" type="font/woff2" crossorigin>{chr(10)}' for f in FONTS)}<link rel="stylesheet" href="{up}common/style.css?v={ver}">
 <script src="{up}common/site.js?v={ver}" defer></script>
-</head>
+<script type="application/ld+json">{ld}</script>
+{stats}</head>
 <body class="{'home' if page == HOME else 'about' if page == ABOUT else 'contact' if page == CONTACT else 'album'}">
 '''
 
@@ -493,7 +517,7 @@ def cover_sizes(w, h):
 
 
 # ---------- pagine ----------
-def render_album(al, lang, meta, ver):
+def render_album(al, lang, meta, ver, albums=()):
     T = UI[lang]; A = al.texts(lang); year = al.info['year']
     path = page_path(al.slug, lang)
     up = '../' * path.count('/')
@@ -505,7 +529,8 @@ def render_album(al, lang, meta, ver):
         m = meta[al.photo(name)]
         title, text = (list(A['captions'].get(name, [])) + ['', ''])[:2]     # titolo e didascalia, entrambi facoltativi
         # senza titolo, il testo alternativo (lettori di schermo, motori di ricerca) è il nome del capitolo con la data
-        label = title.rstrip('.') or ' · '.join(x for x in (chap[0], fmt_date(m['date'], T) if m['date'] else '') if x)
+        # "alts" nei testi dell'album: descrizione della foto per lettori di schermo e motori di ricerca
+        label = A['alts'].get(name) or title.rstrip('.') or ' · '.join(x for x in (chap[0], fmt_date(m['date'], T) if m['date'] else '') if x)
         # sotto la foto: titolo e didascalia (facoltativi), data, ora e coordinate; i dati di scatto solo a schermo intero
         # tre gruppi: quando (data · ora), dove (coordinate), come (dati di scatto)
         when = [f'<i>{fmt_date(m["date"], T)}</i>'] if m['date'] else []
@@ -534,7 +559,8 @@ def render_album(al, lang, meta, ver):
             cls += ' sens'
             veil = (f'<span class="veil"><span class="veil-t">{T["sens_title"]}</span><span class="veil-d">{T["sens_text"]}</span>'
                     f'<span class="veil-b">{T["sens_show"]}</span></span>')
-        return (f'<figure class="fig {cls}" style="--r:{m["w"]/m["h"]:.4f}">\n'
+        # id: indirizzo della singola foto (…/album/x/#p-<nome>), che album.js apre direttamente a schermo intero
+        return (f'<figure class="fig {cls}" id="p-{name}" style="--r:{m["w"]/m["h"]:.4f}">\n'
                 f'  <button class="ph" type="button" aria-label="{T["open_full"]}: {esc(label)}">{img}{veil}</button>\n'
                 # sotto la foto data, ora e coordinate; i dati di scatto (nascosti) si vedono solo a schermo intero:
                 # album.js copia tutto il blocco .meta nella vista a schermo intero
@@ -576,7 +602,7 @@ def render_album(al, lang, meta, ver):
     for ch in al.chapters:
         c = A['chapters'][ch['num']]
         chap[0] = c['title']
-        chapters_html += f'''<section class="ch{" compact" if compact else ""}{" ed" if al.gallery == "editorial" else ""}" id="chapter-{arabic(ch["num"])}">
+        chapters_html += f'''<section class="ch{" compact" if compact else ""}{" ed" if al.gallery == "editorial" else ""}" id="{chapter_id(ch)}" data-n="{ch["num"]}">
   <header class="ch-head">
     <h2>{esc(c["title"])}</h2>
     <p class="intro">{esc(c["intro"])}</p>
@@ -587,7 +613,7 @@ def render_album(al, lang, meta, ver):
     # capitoli nella barra in alto, sulla stessa riga di "Home": tutti in fila, quello in cui ci si trova in bianco.
     # Compaiono mentre si scorrono i capitoli (common/site.js); se non stanno nello spazio, la fila scorre di lato
     tot = len(al.chapters)
-    items = ''.join(f'<a href="#chapter-{arabic(ch["num"])}">{esc(A["chapters"][ch["num"]]["title"])}</a>' for ch in al.chapters)
+    items = ''.join(f'<a href="#{chapter_id(ch)}">{esc(A["chapters"][ch["num"]]["title"])}</a>' for ch in al.chapters)
     chbar = f'<div class="gch" role="navigation" aria-label="{T["chapters_nav"]}"><div class="gch-in">{items}</div></div>' if tot > 1 else ''
     shots = [meta[al.photo(x)] for x in al.names]
     hm = meta[al.photo(al.info['hero'])]
@@ -606,6 +632,11 @@ def render_album(al, lang, meta, ver):
         map_html = '\n    ' + al.map.html(W0, H0, pic(mp, up, f'{MOBILE} {100 / (x1 - x0):.0f}vw, 100vw'), A.get('map_description', ''))
         map_row = f'\n      <div><dt>{T["col_map"]}</dt><dd>{A["map_credit"]}</dd></div>'
     og = (al.og, A['hero_alt'])
+    # in fondo, prima del colophon: gli altri album, per continuare a guardare senza tornare alla home
+    rest = [x for x in albums if x is not al]
+    others = ('\n  <nav class="more-albums" aria-label="' + T['more_albums'] + '"><h2>' + T['more_albums'] + '</h2><ul>'
+              + ''.join(f'<li><a href="{href(x.slug, lang, up)}">{esc(x.texts(lang)["title"])}</a></li>' for x in rest)
+              + '</ul></nav>') if rest else ''
     page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year, og) + gnav(lang, al.slug, up, chbar) + f'''<header class="cover">
   <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(A["hero_alt"])}" fetchpriority="high"></picture>
   <div class="cover-text">
@@ -617,7 +648,7 @@ def render_album(al, lang, meta, ver):
   <section class="opening">
     <p class="lede">{esc(A["lede"])}</p>{map_html}
   </section>
-{chapters_html}
+{chapters_html}{others}
   <footer class="colophon">
     <h2>Colophon</h2>
     <dl>
@@ -1027,7 +1058,7 @@ def render_home(albums, lang, meta, ver):
     T = HOME_UI[lang]
     path = page_path(HOME, lang)
     up = '../' * path.count('/')
-    year = max(al.info['year'] for al in albums)
+    year = max([al.info['year'] for al in albums] + [datetime.date.today().year])   # © mai indietro rispetto all'anno in corso
     cover = CONFIG['home_cover']
     cover_dims = {k: Image.open(os.path.join(ROOT, v)).size for k, v in cover.items()}
     cards, bgs = [], []
@@ -1084,7 +1115,7 @@ def render_about(albums, lang, ver, world, counts):
     T = ABOUT_UI[lang]
     path = page_path(ABOUT, lang)
     up = '../' * path.count('/')
-    year = max(al.info['year'] for al in albums)
+    year = max([al.info['year'] for al in albums] + [datetime.date.today().year])   # © mai indietro rispetto all'anno in corso
     text = ''.join(f'<p>{esc(p)}</p>' for p in T['about_text'])
     page = page_head(lang, f'{T["about_title"]} · {AUTHOR}', T['about_desc'].format(author=AUTHOR), ABOUT, up, ver, year) + gnav(lang, ABOUT, up) + f'''<main>
   <section class="sec about-intro">
@@ -1103,7 +1134,7 @@ def render_contact(albums, lang, ver):
     T = CONTACT_UI[lang]
     path = page_path(CONTACT, lang)
     up = '../' * path.count('/')
-    year = max(al.info['year'] for al in albums)
+    year = max([al.info['year'] for al in albums] + [datetime.date.today().year])   # © mai indietro rispetto all'anno in corso
     page = page_head(lang, f'{T["contact_title"]} · {AUTHOR}', T['contact_desc'].format(author=AUTHOR), CONTACT, up, ver, year) + gnav(lang, CONTACT, up) + f'''<main>
   <section class="sec about-contact">
     <div class="sec-head"><h1>{esc(T["contact_h"])}</h1></div>
@@ -1116,6 +1147,40 @@ def render_contact(albums, lang, ver):
 </html>
 '''
     write(f'{OUT}/{path}index.html', page)
+
+def render_sitemap(albums):
+    """sitemap.xml e robots.txt nella radice: l'elenco delle pagine per i motori di ricerca, con la data dell'ultima
+    generazione. robots.txt qui serve solo a indicare la sitemap: il sito sta in una sottocartella di github.io, quindi
+    la sitemap va segnalata a mano su Google Search Console."""
+    today = datetime.date.today().isoformat()
+    pages = [(HOME, today), (ABOUT, today), (CONTACT, today)] + [(al.slug, today) for al in albums]
+    rows = ''.join(f'  <url><loc>{SITE_URL}{page_path(pg, l)}</loc><lastmod>{d}</lastmod></url>\n' for pg, d in pages for l in LANGS)
+    write(f'{OUT}/sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n'
+          f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n')
+    write(f'{OUT}/robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n')
+
+def render_404(albums, ver):
+    """404.html nella radice: GitHub Pages la mostra per ogni indirizzo che non esiste. Può comparire a qualsiasi
+    profondità, quindi i collegamenti partono dalla radice del sito (il percorso di site_url), non da '../'."""
+    lang = MAIN
+    T = UI[lang]
+    from urllib.parse import urlparse
+    up = urlparse(SITE_URL).path or '/'
+    year = max([al.info['year'] for al in albums] + [datetime.date.today().year])
+    links = ''.join(f'<li><a href="{href(al.slug, lang, up)}">{esc(al.texts(lang)["title"])}</a></li>' for al in albums)
+    page = page_head(lang, f'{T["nf_title"]} · {AUTHOR}', T['nf_text'], HOME, up, ver, year).replace(
+        '<meta name="robots" content="noai, noimageai">', '<meta name="robots" content="noindex, noai, noimageai">') + gnav(lang, HOME, up).replace('href="#albums"', f'href="{up}#albums"').replace(' aria-current="page"', '') + f'''<main>
+  <section class="sec about-contact">
+    <div class="sec-head"><h1>{esc(T["nf_title"])}</h1></div>
+    <p class="about-text">{esc(T["nf_text"])}</p>
+  </section>
+  <nav class="more-albums" aria-label="{T["albums_nav"]}"><ul>{links}</ul></nav>
+  <section class="sec about-end"><p class="about-copy">© {year} {AUTHOR}. {T["rights"]}</p></section>
+</main>
+</body>
+</html>
+'''
+    write(f'{OUT}/404.html', page)
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1140,10 +1205,12 @@ def build():
     print(f'mappa del mondo (pagina About): {len(world)} luoghi')
     for lang in LANGS:
         for al in albums:
-            render_album(al, lang, meta, ver)
+            render_album(al, lang, meta, ver, albums)
         render_home(albums, lang, meta, ver)
         render_about(albums, lang, ver, world, counts)
         render_contact(albums, lang, ver)
+    render_404(albums, ver)
+    render_sitemap(albums)
     for al in albums:
         print(f'{al.slug}: {len(al.names)} foto, {len(al.chapters)} capitoli')
     print('lingue:', ', '.join(LANGS))

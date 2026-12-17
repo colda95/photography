@@ -43,7 +43,7 @@ for fig, before, note in re.findall(r'(<figure class="fig.*?</figure>)|<div clas
         pending = []
     elif before: pending.append(u(note))
     elif last: j.setdefault('notes', {})[last] = u(note)
-for k, sec in re.findall(r'<section class="ch[^"]*" id="chapter-(\d+)">(.*?)</section>', s, re.S):
+for k, sec in re.findall(r'<section class="ch[^"]*" id="[^"]*" data-n="(\d+)">(.*?)</section>', s, re.S):
     ch = j['chapters'].setdefault(k, {})              # i capitoli hanno lo stesso numero della loro cartella
     ch['title'] = u(re.search(r'<h2>(.*?)</h2>', sec, re.S).group(1))
     ch['intro'] = u(re.search(r'<p class="intro">(.*?)</p>', sec, re.S).group(1))

@@ -2,7 +2,8 @@
 
    Schermo intero: si apre toccando una foto. Si passa alla foto dopo o prima con le frecce ai lati (computer),
    con i tasti ← →, toccando la foto (va avanti) o trascinandola di lato col dito (la foto segue il dito).
-   Trascinandola verso il basso, toccando il fondo nero, con "Close" o con Esc si chiude.
+   Trascinandola verso il basso, toccando il fondo nero, con "Close", con Esc o con il tasto "indietro" si chiude.
+   Ogni foto ha un suo indirizzo (#p-<nome del file>): un link così la apre direttamente a schermo intero.
    Il cambio di foto è uno scorrimento laterale nella direzione del movimento; le foto vicine si caricano in anticipo. */
 (function(){
   var lb=document.getElementById('lb'); if(!lb)return;
@@ -44,18 +45,32 @@
     anim(im,[{transform:'translateX('+x+'px)',opacity:1},{transform:'translateX('+(-dir*w)+'px)',opacity:0}],260).then(function(){
       cur=(cur+step+figs.length)%figs.length;
       var s=figs[cur].querySelector('.ph img'); im.src=full(cur); im.alt=s.alt; texts(); hint(); veil();
+      history.replaceState(history.state,'',addr(cur));
       return loaded(im);
     }).then(function(){
       return anim(im,[{transform:'translateX('+(dir*w)+'px)',opacity:0},{transform:'none',opacity:1}],520);
     }).then(function(){ im.style.transform=''; busy=false; preload(cur+dir); });
   }
-  function open(i){
+  // indirizzo della foto aperta: …/#p-<nome>. Aprire una foto aggiunge un passo alla cronologia, così il tasto
+  // (o il gesto) "indietro" del telefono chiude lo schermo intero invece di lasciare la pagina; cambiando foto
+  // l'indirizzo si aggiorna senza aggiungere passi. Un link a una foto la apre direttamente a schermo intero.
+  var pushed=false, base=location.pathname+location.search;
+  function addr(i){ return base+'#'+figs[i].id; }
+  function open(i, fromLink){
     cur=i; var s=figs[i].querySelector('.ph img');
     im.src=full(i); im.alt=s.alt; texts(); veil();
     lb.hidden=false; hint(); document.body.style.overflow='hidden'; closeBtn.focus();
     preload(i+1); preload(i-1);
+    if(fromLink){ history.replaceState(null,'',addr(i)); pushed=false; }
+    else { history.pushState({lb:1},'',addr(i)); pushed=true; }
   }
-  function close(){ lb.hidden=true; document.body.style.overflow=''; im.getAnimations&&im.getAnimations().forEach(function(a){a.cancel();}); busy=false; if(last)last.focus(); }
+  function hide(){ lb.hidden=true; document.body.style.overflow=''; im.getAnimations&&im.getAnimations().forEach(function(a){a.cancel();}); busy=false; if(last)last.focus(); }
+  function close(){
+    if(lb.hidden)return;
+    if(pushed){ pushed=false; history.back(); }          // il passo aggiunto aprendo la foto: popstate chiude
+    else { hide(); history.replaceState(null,'',base); }
+  }
+  window.addEventListener('popstate',function(){ if(!lb.hidden){ pushed=false; hide(); } });
 
   // nella pagina, il primo tocco su una foto sensibile la mostra; i successivi la aprono a schermo intero
   figs.forEach(function(f,i){ f.querySelector('.ph').addEventListener('click',function(){ if(hidden(i)){ reveal(i); return; } last=this; open(i); }); });
@@ -91,6 +106,10 @@
     else if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}
   });
 
+  // link a una foto: si apre subito a schermo intero (e la pagina sotto è già alla foto)
+  function fromHash(){ var h=location.hash.slice(1); if(!h||!lb.hidden)return; var i=figs.findIndex?figs.findIndex(function(f){return f.id===h;}):-1;
+    if(i>=0){ last=figs[i].querySelector('.ph'); open(i,true); } }
+  fromHash(); window.addEventListener('hashchange',fromHash);
   document.addEventListener('contextmenu',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
   document.addEventListener('dragstart',function(e){if(e.target.tagName==='IMG')e.preventDefault();});
 })();

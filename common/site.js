@@ -193,20 +193,33 @@
       var near = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { warm(); near.disconnect(); } }, {rootMargin: '150% 0px'});
       near.observe(stage);
     } else warm();
-    // come si sceglie dipende da come si indica (mouse o dito), non dalla larghezza della finestra
+    // selezione automatica: quando la sezione è sullo schermo gli album si accendono a turno, uguale su computer e
+    // telefono; la prima scelta a mano (mouse sopra un titolo, tocco, tastiera) la ferma per sempre
+    var auto = null, manual = false;
+    var stop = function(){ clearInterval(auto); auto = null; };
+    var hand = function(){ manual = true; stop(); };
+    var step = function(){ light((cur + 1) % albs.length); };
+    if ('IntersectionObserver' in window && !still) {
+      new IntersectionObserver(function(es){
+        var e = es[0];
+        if (e.intersectionRatio >= .6 && !manual && !auto) { step(); auto = setInterval(step, 5500); }
+        else if (e.intersectionRatio < .6 && auto) { stop(); light(-1); }
+      }, {threshold: [0, .3, .6, .8, 1]}).observe(stage);
+    }
+    // come si sceglie a mano dipende da come si indica (mouse o dito), non dalla larghezza della finestra
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
       // mouse o trackpad: il titolo sotto il puntatore si accende
       albs.forEach(function(a, i){
-        a.addEventListener('mouseenter', function(){ light(i); });
-        a.addEventListener('focus', function(){ light(i); });
+        a.addEventListener('mouseenter', function(){ hand(); light(i); });
+        a.addEventListener('focus', function(){ hand(); light(i); });
         a.addEventListener('blur', function(){ light(-1); });
       });
-      stage.querySelector('.albums').addEventListener('mouseleave', function(){ light(-1); });
+      stage.querySelector('.albums').addEventListener('mouseleave', function(){ if (manual) light(-1); });
     } else {
-      // senza mouse (telefono, tablet): all'inizio nessun album è acceso; toccando un titolo spento si accende (e
-      // compare la sua foto), toccando quello acceso, o "View album" sotto di lui, si apre l'album
+      // senza mouse (telefono, tablet): toccando un titolo spento si accende (e compare la sua foto), toccando quello
+      // acceso, o "View album" sotto di lui, si apre l'album
       albs.forEach(function(a, i){
-        a.addEventListener('click', function(e){ if (cur !== i) { e.preventDefault(); light(i); } });
+        a.addEventListener('click', function(e){ if (cur !== i) { e.preventDefault(); hand(); light(i); } });
       });
     }
   }

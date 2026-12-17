@@ -43,5 +43,9 @@
  "menu_close": "Close menu",
  "sens_title": "Sensitive content",
  "sens_text": "This photo may be disturbing to some viewers.",
- "sens_show": "Show photo"
+ "sens_show": "Show photo",
+ "more_albums": "More albums",
+ "nf_title": "Page not found",
+ "nf_text": "This page doesn’t exist, or it has moved. The photographs are all still here:",
+ "albums_nav": "Albums"
 }

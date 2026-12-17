@@ -43,5 +43,9 @@
  "menu_close": "Chiudi il menu",
  "sens_title": "Contenuto sensibile",
  "sens_text": "Questa foto potrebbe turbare qualcuno.",
- "sens_show": "Mostra la foto"
+ "sens_show": "Mostra la foto",
+ "more_albums": "Altri album",
+ "nf_title": "Pagina non trovata",
+ "nf_text": "Questa pagina non esiste, o è stata spostata. Le fotografie sono ancora tutte qui:",
+ "albums_nav": "Album"
 }
