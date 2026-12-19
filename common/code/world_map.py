@@ -9,7 +9,8 @@ database non c'è (per esempio su un altro computer), la build usa quello.
 
 Disegno, nello stesso stile della mappa del percorso degli album: le coste come linee bianche sottili, e un punto
 bianco pieno per ogni posto. Dove i luoghi sono fitti diventano un punto solo (entro GROUP unità del disegno), posato
-su un luogo vero del gruppo, mai in mare. Alcuni punti hanno il nome, scritto in about/place-names.json: lì si
+su un luogo vero del gruppo, mai in mare. Due punti non si toccano mai (tra due punti resta almeno mezzo raggio, GAP): se sono troppo vicini, resta
+quello con il nome o il più fotografato, e vale sia per i punti del computer sia per quelli, più grandi, del telefono. Alcuni punti hanno il nome, scritto in about/place-names.json: lì si
 correggono i nomi e si sceglie quali mostrare ("show"). I punti nuovi si aggiungono da soli al file, con un nome
 proposto in automatico (città importante più vicina, altrimenti la regione: servono i pacchetti reverse_geocoder e
 geonamescache, altrimenti il nome resta da scrivere). I nomi si dispongono da soli senza sovrapporsi.
@@ -30,7 +31,10 @@ EDGE_X, EDGE_Y = 0.16, 0.3          # quanto sfumano i bordi (frazione di larghe
 SIZES = (800, 1200, 1600, 2000, 2400, 2880, 3200)   # larghezze dell'immagine della mappa, in pixel (le più comuni degli schermi)
 COAST = (236, 231, 223)           # colore delle coste (--ink di style.css)
 COAST_SIMPLE = 0.7                # semplificazione delle coste (unità del disegno, largo W)
-GROUP = 6                         # luoghi più vicini di così (unità del disegno, largo W) diventano un punto solo
+GAP = 0.5                         # vuoto minimo tra due punti, in raggi del punto
+DOT = 1.9                         # raggio dei punti su schermi larghi (unità del disegno; a 1440 px ~1.7 px)
+DOT_PHONE = 0.65                  # raggio dei punti sul telefono, in px (mappa larga ~390 px)
+GROUP = (2 + GAP) * DOT           # luoghi più vicini di così (unità del disegno, largo W) diventano un punto solo
 LABELS = 16                       # quanti punti hanno il nome, di partenza (i più fotografati); poi decide place-names.json
 NAMES = 'about/place-names.json'
 ORIGIN = (12.4964, 41.9028)       # Roma (lon, lat): da qui parte l'onda che scopre la mappa
@@ -264,14 +268,31 @@ def svg(root, places, label='', up='', counts=None):
     shown = sorted(((k, pinned[j]['name']) for k, j in enumerate(used)),
                    key=lambda t: -weight([pts[i][1] for i, o in owner.items() if o == used[t[0]]]))   # i più fotografati per primi
     clear = (W * EDGE_X * .25, H * EDGE_Y * .35, W * (1 - EDGE_X * .25), H * (1 - EDGE_Y * .35))   # i nomi non vanno nelle sfumature
-    circles = lambda r: ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"/>' for x, y in dots)
-    # schermi larghi (a 1440 px un'unità vale 0.9 px): punti da ~4 px, nomi a ~10 px
-    wide = f'<svg class="wm-d" viewBox="0 0 {W} {H:.0f}" aria-hidden="true">{circles(2.4)}{_labels(dots, shown, 11, .2, clear, 2.4)}</svg>'
-    # telefono (mappa larga ~390 px, un'unità vale ~0.24 px): punti e nomi più grandi nel disegno, meno nomi e
+    # due punti non si toccano mai: tra due punti resta sempre almeno GAP volte il raggio di vuoto (punti tangenti, così
+    # piccoli, sembrano uno solo). Per ogni grandezza dei punti (computer e telefono) si tengono prima quelli con il
+    # nome, poi i più fotografati; un punto troppo vicino a uno già tenuto non si disegna
+    heavy = [weight([pts[i][1] for i, o in owner.items() if o == j]) for j in used] + [weight(g['cells']) for g in groups]
+    order = list(range(len(used))) + sorted(range(len(used), len(dots)), key=lambda i: -heavy[i])
+
+    def layer(cls, r, names, fs, ls, near_only=False):
+        keep = []
+        for i in order:
+            if all(d2(dots[i], dots[j]) >= ((2 + GAP) * r) ** 2 - 1e-6 for j in keep):
+                keep.append(i)
+            elif i < len(used):
+                print(f'  mappa del mondo ({cls}): "{pinned[used[i]]["name"]}" tocca un altro punto con il nome, non si mostra')
+        keep.sort()
+        ds = [dots[i] for i in keep]
+        nm = [(keep.index(k), n) for k, n in names if k in keep]
+        cs = ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}"/>' for x, y in ds)
+        return (f'<svg class="{cls}" viewBox="0 0 {W} {H:.0f}" aria-hidden="true">{cs}'
+                f'{_labels(ds, nm, fs, ls, clear, r, near_only=near_only)}</svg>')
+    # schermi larghi (a 1440 px un'unità vale 0.9 px): punti da ~3.4 px, nomi a ~10 px
+    wide = layer('wm-d', DOT, shown, 11, .2)
+    # telefono (mappa larga ~390 px, un'unità vale ~0.24 px): punti piccoli, nomi più grandi nel disegno, meno nomi e
     # solo vicini al loro punto
     s = 390 / W
-    mob = (f'<svg class="wm-m" viewBox="0 0 {W} {H:.0f}" aria-hidden="true">{circles(1.2 / s)}'
-           f'{_labels(dots, shown[:6], 8 / s, .1 / s, clear, 1.2 / s, near_only=True)}</svg>')
+    mob = layer('wm-m', DOT_PHONE / s, shown[:6], 8 / s, .1 / s, near_only=True)
     # comparsa: dal nero, un'onda parte da Roma (dove sono nato) e scopre la mappa allargandosi. Il disegno resta
     # fermo; sopra c'è un velo nero con un buco morbido centrato su Roma, e si anima solo l'ingrandimento del velo
     # (style.css). --rx e --ry dicono dove sta Roma nel disegno

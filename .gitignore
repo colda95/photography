@@ -10,6 +10,3 @@ home/photos/*.jpg
 
 # cartella personale (libreria Foto e script): non fa parte del sito
 places/
-
-# immagini di prova delle conversazioni con Claude
-Claude outputs/

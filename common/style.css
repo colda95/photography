@@ -431,7 +431,8 @@ figcaption .meta{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2
 .world-veil{position:absolute;left:var(--rx);top:var(--ry);width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;pointer-events:none;
   background:radial-gradient(closest-side,transparent 0,transparent 2%,#000 3.2%);transform:scale(.56);display:none}
 /* punti e nomi dei luoghi sopra le coste (world_map.py): uno per schermi larghi, uno per il telefono */
-.world-inner svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#fff;font-family:var(--sans);font-weight:500}
+.world-inner svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:var(--ink);font-family:var(--sans);font-weight:500}
+.world-inner circle{fill:var(--ink-2)}
 .wm-m{display:none}
 @media (max-width:760px){.wm-d{display:none}.wm-m{display:block}}
 .js .world:not(.on) .world-svg,.js .world:not(.on) .world-inner svg{opacity:0}

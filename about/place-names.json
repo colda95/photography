@@ -20,6 +20,12 @@
    "show": true
   },
   {
+   "lat": 55.65,
+   "lon": 12.498,
+   "name": "Copenhagen",
+   "show": true
+  },
+  {
    "lat": 18.43,
    "lon": -68.97,
    "name": "Dominican Republic",
@@ -110,8 +116,68 @@
    "show": true
   },
   {
+   "lat": 37.594,
+   "lon": -112.183,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 38.942,
+   "lon": -110.472,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 44.421,
+   "lon": 8.993,
+   "name": "",
+   "show": false
+  },
+  {
    "lat": 44.242,
    "lon": 7.335,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 36.876,
+   "lon": -119.99,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 36.876,
+   "lon": 15.104,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 41.727,
+   "lon": 2.829,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 38.133,
+   "lon": 13.305,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 36.696,
+   "lon": -6.106,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 43.344,
+   "lon": 12.537,
+   "name": "",
+   "show": false
+  },
+  {
+   "lat": 43.613,
+   "lon": 13.462,
    "name": "",
    "show": false
   },
@@ -200,12 +266,6 @@
    "show": false
   },
   {
-   "lat": 55.65,
-   "lon": 12.498,
-   "name": "Copenhagen",
-   "show": false
-  },
-  {
    "lat": 25.198,
    "lon": 55.248,
    "name": "Dubai",
@@ -233,6 +293,12 @@
    "lat": 44.242,
    "lon": 8.464,
    "name": "Genoa",
+   "show": false
+  },
+  {
+   "lat": 56.639,
+   "lon": -4.982,
+   "name": "Glen Coe",
    "show": false
   },
   {
@@ -266,6 +332,12 @@
    "show": false
   },
   {
+   "lat": 57.357,
+   "lon": -4.413,
+   "name": "Loch Ness",
+   "show": false
+  },
+  {
    "lat": 40.469,
    "lon": -3.601,
    "name": "Madrid",
@@ -287,6 +359,12 @@
    "lat": 45.589,
    "lon": 8.665,
    "name": "Milan",
+   "show": false
+  },
+  {
+   "lat": 41.098,
+   "lon": 14.364,
+   "name": "Naples",
    "show": false
   },
   {
@@ -345,8 +423,14 @@
   },
   {
    "lat": 45.05,
-   "lon": 7.566,
+   "lon": 7.438,
    "name": "Turin",
+   "show": false
+  },
+  {
+   "lat": 38.223,
+   "lon": -112.002,
+   "name": "Utah",
    "show": false
   },
   {
@@ -362,20 +446,20 @@
    "show": false
   },
   {
-   "lat": 38.043,
-   "lon": -111.955,
+   "lat": 38.762,
+   "lon": -111.23,
    "name": "Utah",
    "show": false
   },
   {
    "lat": 38.852,
-   "lon": -111.024,
+   "lon": -110.794,
    "name": "Utah",
    "show": false
   },
   {
-   "lat": 45.499,
-   "lon": 10.702,
+   "lat": 45.41,
+   "lon": 10.685,
    "name": "Verona",
    "show": false
   },
