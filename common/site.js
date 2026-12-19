@@ -202,19 +202,18 @@
     if ('IntersectionObserver' in window && !still) {
       new IntersectionObserver(function(es){
         var e = es[0];
-        if (e.intersectionRatio >= .6 && !manual && !auto) { step(); auto = setInterval(step, 5500); }
+        if (e.intersectionRatio >= .6 && !manual && !auto) { step(); auto = setInterval(step, 4000); }
         else if (e.intersectionRatio < .6 && auto) { stop(); light(-1); }
       }, {threshold: [0, .3, .6, .8, 1]}).observe(stage);
     }
     // come si sceglie a mano dipende da come si indica (mouse o dito), non dalla larghezza della finestra
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      // mouse o trackpad: il titolo sotto il puntatore si accende
+      // mouse o trackpad: il titolo sotto il puntatore si accende e resta acceso anche spostando il mouse,
+      // finché non se ne sceglie un altro
       albs.forEach(function(a, i){
         a.addEventListener('mouseenter', function(){ hand(); light(i); });
         a.addEventListener('focus', function(){ hand(); light(i); });
-        a.addEventListener('blur', function(){ light(-1); });
       });
-      stage.querySelector('.albums').addEventListener('mouseleave', function(){ if (manual) light(-1); });
     } else {
       // senza mouse (telefono, tablet): toccando un titolo spento si accende (e compare la sua foto), toccando quello
       // acceso, o "View album" sotto di lui, si apre l'album

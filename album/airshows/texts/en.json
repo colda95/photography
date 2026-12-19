@@ -1,8 +1,6 @@
 {
  "title": "Con il muso all’insù",
- "hero_alt": "The Frecce Tricolori trailing green, white and red smoke",
  "lede": "Nose up, literally.",
- "meta_description": "Aircraft at the Aeritalia airfield in Turin, under the Alps, and at the Italian Air Force centenary air show at Pratica di Mare in 2023.",
  "footer_copy": [],
  "chapters": {
   "1": {
@@ -15,9 +13,5 @@
   }
  },
  "captions": {},
- "notes": {},
- "alts": {
-  "20230122-3W9A0309": "A light aircraft taking off from the runway at Aeritalia, the snowy Alps behind",
-  "20230616-3W9A1246": "A P-38 Lightning trailing white smoke across a clear blue sky"
- }
+ "notes": {}
 }

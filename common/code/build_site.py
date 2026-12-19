@@ -517,6 +517,10 @@ def cover_sizes(w, h):
 
 
 # ---------- pagine ----------
+def short(text, n=160):
+    """Il testo, accorciato a circa n caratteri senza spezzare le parole (per i riassunti dei motori di ricerca)."""
+    return text if len(text) <= n else text[:n].rsplit(' ', 1)[0].rstrip(',;:') + '…'
+
 def render_album(al, lang, meta, ver, albums=()):
     T = UI[lang]; A = al.texts(lang); year = al.info['year']
     path = page_path(al.slug, lang)
@@ -631,14 +635,18 @@ def render_album(al, lang, meta, ver, albums=()):
         x0, _, x1, _ = al.map.crop(1600 * H0 / W0)
         map_html = '\n    ' + al.map.html(W0, H0, pic(mp, up, f'{MOBILE} {100 / (x1 - x0):.0f}vw, 100vw'), A.get('map_description', ''))
         map_row = f'\n      <div><dt>{T["col_map"]}</dt><dd>{A["map_credit"]}</dd></div>'
-    og = (al.og, A['hero_alt'])
+    # descrizione della copertina e riassunto per i motori di ricerca: facoltativi. Se mancano, la copertina usa la sua
+    # descrizione in "alts" (o il titolo dell'album) e il riassunto è la frase d'apertura dell'album
+    hero_alt = A.get('hero_alt') or A['alts'].get(al.info['hero']) or A['title']
+    summary = A.get('meta_description') or short(A['lede'])
+    og = (al.og, hero_alt)
     # in fondo, prima del colophon: gli altri album, per continuare a guardare senza tornare alla home
     rest = [x for x in albums if x is not al]
     others = ('\n  <nav class="more-albums" aria-label="' + T['more_albums'] + '"><h2>' + T['more_albums'] + '</h2><ul>'
               + ''.join(f'<li><a href="{href(x.slug, lang, up)}">{esc(x.texts(lang)["title"])}</a></li>' for x in rest)
               + '</ul></nav>') if rest else ''
-    page = page_head(lang, f'{A["title"]} · {AUTHOR}', A['meta_description'], al.slug, up, ver, year, og) + gnav(lang, al.slug, up, chbar) + f'''<header class="cover">
-  <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(A["hero_alt"])}" fetchpriority="high"></picture>
+    page = page_head(lang, f'{A["title"]} · {AUTHOR}', summary, al.slug, up, ver, year, og) + gnav(lang, al.slug, up, chbar) + f'''<header class="cover">
+  <picture><img {pic(al.photo(al.info["hero"]), up, cover_sizes(hm["w"], hm["h"]))} alt="{esc(hero_alt)}" fetchpriority="high"></picture>
   <div class="cover-text">
     <h1>{esc(A["title"])}</h1>
   </div>
